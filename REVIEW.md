@@ -23,8 +23,8 @@
 
 6. **Loopi screens.** When the updated preview is live, send the screens you want featured. The home page story and
    the case study both need the new captures.
-7. **NSWEC section.** The AFR ranking line cites Inside State Government, and the election date comes from the NSW
-   Electoral Commission's site. Confirm you're happy to name the NSW Government Graduate Program.
+7. **NSWEC role.** It's listed first under work experience with "NSW Government Graduate Program" underneath.
+   Confirm you're happy to name the program.
 
 ## Settled
 
