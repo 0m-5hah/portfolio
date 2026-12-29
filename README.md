@@ -56,5 +56,16 @@ Reduced motion and no-JS paths are handled in CSS. See `CREATIVE-DIRECTION.md` f
 
 ## Deploying
 
-The site isn't deployed yet. `public/CNAME` is set for GitHub Pages at `omshahinfo.com`. Any static host that serves
-`dist/` will work.
+The live site is GitHub Pages at `https://omshahinfo.com/`.
+
+- `main` still holds the previous site, so it can be restored by pointing Pages back at `main`.
+- `redesign` holds this Astro source.
+- `gh-pages` holds the built files that Pages currently serves.
+
+To publish an update from `redesign`:
+
+```bash
+npm run build
+```
+
+Then copy `dist/` onto `gh-pages` and push that branch. `public/CNAME` and `public/.nojekyll` must stay in the published files.
