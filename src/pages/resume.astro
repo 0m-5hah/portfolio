@@ -1,0 +1,339 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { identity, next, experience, education } from '../data/site';
+
+const role = (title: string) => {
+  const found = experience.find((r) => r.title === title);
+  if (!found) throw new Error(`Role "${title}" not found in src/data/site.ts`);
+  return found;
+};
+
+const skills = [
+  {
+    area: 'Security',
+    text: 'Vulnerability assessment, network traffic analysis, DNS, email and TLS assessment, detection logic, MITRE ATT&CK, Nmap and NSE, Wireshark, threat modelling (STRIDE), incident response fundamentals',
+  },
+  {
+    area: 'Engineering',
+    text: 'Python, FastAPI, REST APIs, PostgreSQL, TypeScript, Next.js, React Native with Expo, OCR, PDF and Excel automation, Git',
+  },
+  { area: 'Platforms', text: 'Linux, Windows, VMware, VirtualBox, AWS (IAM, security groups)' },
+];
+
+const projects = [
+  {
+    name: 'Loopi',
+    meta: 'Independent product, 2026 to now. iOS and Android release early 2027. learnloopi.com',
+    points: [
+      'Designing and building a mobile app in React Native with Expo that teaches C# and Python through five kinds of hands-on challenge.',
+      'Answers are checked by running them on the device, and an Elo-style rating per language unlocks harder lessons early.',
+    ],
+  },
+  {
+    name: 'EightScope',
+    meta: 'Founder and lead developer, 2026. eightscope.au',
+    points: [
+      'Built an external attack-surface monitoring platform with Python, FastAPI, PostgreSQL, Next.js and TypeScript, now live as a public pre-launch site.',
+      'Designed a scanner that requires domain verification and refuses private and reserved targets.',
+      'Developed checks across DNS, TLS, HTTP headers, exposed services, public files, technologies and possible CVEs, with prioritised findings and scan-to-scan change tracking.',
+    ],
+  },
+  {
+    name: 'Sentinel',
+    meta: 'Network vulnerability scanner, UTS capstone, 2025',
+    points: [
+      'Python scanner using Nmap and NSE to discover hosts, fingerprint services and match possible CVEs from NVD data; risk-prioritised JSON with manual verification commands.',
+    ],
+  },
+  {
+    name: 'DNS tunnelling detection lab',
+    meta: 'Independent security lab, 2025',
+    points: [
+      'Captured DNS exfiltration in an isolated VMware lab and wrote detection logic from entropy, name length, burst timing and repetition; mapped to MITRE ATT&CK T1048.003.',
+    ],
+  },
+];
+---
+
+<Base
+  title="Résumé · Om Shah"
+  description="Résumé of Om Shah: cybersecurity graduate (UTS), former automation engineer at Migrate Zone, and developer of Loopi and EightScope. Sydney, Australia."
+>
+  <div class="resume-page" data-tone="paper">
+    <div class="resume-tools wrap">
+      <a class="btn btn--pen" href={identity.resumePdf} download><Icon name="download" />Download PDF</a>
+      <a class="btn btn--ghost" href="/">Back to the portfolio</a>
+    </div>
+
+    <article class="resume" aria-label="Résumé">
+      <header class="resume__head">
+        <h1>Om Shah</h1>
+        <p class="resume__role">Cybersecurity graduate and software developer</p>
+        <p class="resume__offer">
+          Accepted offer: {next.role}, {next.organisation}, starting {next.starts}.
+        </p>
+        <p class="resume__contact">
+          <span>Sydney, NSW</span>
+          <a href={`mailto:${identity.email}`}>{identity.email}</a>
+          <a href={identity.github}>github.com/{identity.githubHandle}</a>
+          <a href="https://omshahinfo.com">omshahinfo.com</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>Profile</h2>
+        <p>
+          Cybersecurity graduate from UTS with nearly three years of part-time automation experience. At Migrate Zone I
+          helped build Python workflows that cut average case-processing time by 34%. I also built EightScope, an external
+          attack-surface monitoring platform (2026), and I’m now building Loopi, a mobile app that teaches coding.
+        </p>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="resume__skills">
+          {
+            skills.map((s) => (
+              <div>
+                <dt>{s.area}</dt>
+                <dd>{s.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <div class="resume__item">
+          <div class="resume__line">
+            <h3>Migrate Zone</h3>
+            <span>Jul 2023 – May 2026</span>
+          </div>
+          <p class="resume__sub">Automation Engineer, part-time. Promoted from Junior Automation Engineer in Dec 2024.</p>
+          <ul>
+            {role('Automation Engineer').points.slice(0, 3).map((p) => <li>{p}</li>)}
+            {role('Junior Automation Engineer').points.slice(1).map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="resume__item">
+          <div class="resume__line">
+            <h3>ITonKey</h3>
+            <span>{role('Python Backend Developer Intern').dates}</span>
+          </div>
+          <p class="resume__sub">Python Backend Developer Intern, part-time</p>
+          <ul>
+            {role('Python Backend Developer Intern').points.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="resume__item">
+          <div class="resume__line">
+            <h3>Sydney Roof Painting & Restoration</h3>
+            <span>Freelance, ongoing</span>
+          </div>
+          <p class="resume__sub">Website backend, SEO, analytics and Google Business Profile for sydneyroofpainting.com.au</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Products and projects</h2>
+        {
+          projects.map((p) => (
+            <div class="resume__item">
+              <div class="resume__line">
+                <h3>{p.name}</h3>
+                <span>{p.meta}</span>
+              </div>
+              <ul>
+                {p.points.map((x) => (
+                  <li>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="resume__item">
+          <div class="resume__line">
+            <h3>{education.degree}</h3>
+            <span>{education.years}</span>
+          </div>
+          <p class="resume__sub">{education.school}</p>
+          <p class="resume__small">Relevant study: {education.relevantStudy.join(', ')}.</p>
+        </div>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .resume-page {
+    padding: 6.5rem 0 4rem;
+    background: var(--paper-deep);
+  }
+
+  .resume-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .resume {
+    width: min(210mm, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 10mm 14mm;
+    background: #fff;
+    color: var(--ink);
+    font-size: 9pt;
+    line-height: 1.33;
+    box-shadow: 0 30px 60px -40px rgb(23 26 46 / 0.4);
+  }
+
+  .resume__head h1 {
+    font-size: 23pt;
+    letter-spacing: -0.03em;
+  }
+
+  .resume__role {
+    margin-top: 1mm;
+    font-size: 11.5pt;
+    color: var(--pen);
+    font-weight: 600;
+  }
+
+  .resume__offer {
+    margin-top: 1mm;
+    font-weight: 600;
+  }
+
+  .resume__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    margin-top: 2mm;
+    color: var(--graphite);
+  }
+
+  .resume__contact a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+  }
+
+  .resume__contact a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .resume section {
+    margin-top: 4mm;
+  }
+
+  .resume h2 {
+    font-size: 11pt;
+    letter-spacing: 0;
+    color: var(--pen);
+    padding-bottom: 1mm;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2mm;
+  }
+
+  .resume__skills {
+    margin: 0;
+    display: grid;
+    gap: 1mm;
+  }
+
+  .resume__skills div {
+    display: grid;
+    grid-template-columns: 24mm 1fr;
+  }
+
+  .resume__skills dt {
+    font-weight: 650;
+  }
+
+  .resume__skills dd {
+    margin: 0;
+  }
+
+  .resume__item + .resume__item {
+    margin-top: 2.2mm;
+  }
+
+  .resume__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .resume__line h3 {
+    font-size: 10.5pt;
+    letter-spacing: -0.005em;
+  }
+
+  .resume__line span {
+    color: var(--graphite);
+    text-align: right;
+    font-size: 9pt;
+  }
+
+  .resume__sub {
+    font-style: italic;
+    color: #3c4152;
+  }
+
+  .resume ul {
+    margin-top: 1mm;
+    padding-left: 4.5mm;
+    display: grid;
+    gap: 0.6mm;
+  }
+
+  .resume__small {
+    margin-top: 1mm;
+  }
+
+  @media (max-width: 640px) {
+    .resume {
+      padding: 1.25rem;
+      font-size: 0.92rem;
+    }
+    .resume__line {
+      flex-direction: column;
+      gap: 0;
+    }
+    .resume__line span {
+      text-align: left;
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    .resume-page {
+      padding: 0;
+      background: #fff;
+    }
+    .resume-tools {
+      display: none;
+    }
+    .resume {
+      width: 210mm;
+      box-shadow: none;
+    }
+    :global(.site-footer),
+    :global(.short) {
+      display: none !important;
+    }
+  }
+</style>

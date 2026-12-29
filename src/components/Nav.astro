@@ -1,0 +1,281 @@
+---
+import Icon from './Icon.astro';
+import { identity } from '../data/site';
+
+const links = [
+  { href: '/work/loopi/', label: 'Loopi' },
+  { href: '/work/eightscope/', label: 'EightScope' },
+  { href: '/#experience', label: 'Experience' },
+  { href: '/#lab', label: 'Lab work' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+
+<header class="site-nav">
+  <a class="site-nav__name" href="/" aria-label="Om Shah, home">
+    <svg class="site-nav__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M7.5 17.5c-1.6-6 3-11 9-10.6 6.3.4 9.4 6.5 7.4 11.6-2 5-8.4 7.1-13.2 4.4-3.1-1.8-4.1-4.6-3.6-7.4" />
+    </svg>
+    <span>Om Shah</span>
+  </a>
+
+  <nav class="site-nav__links" aria-label="Main">
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="site-nav__actions">
+    <button class="site-nav__short" type="button" popovertarget="short-version">Short version</button>
+    <a class="site-nav__resume" href={identity.resumePdf} download>
+      <Icon name="download" />
+      Résumé
+    </a>
+    <button class="site-nav__menu" type="button" popovertarget="site-menu" aria-label="Open menu">
+      <Icon name="menu" />
+    </button>
+  </div>
+
+  <div id="site-menu" popover class="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="menu-sheet__head">
+      <span>Om Shah</span>
+      <button type="button" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
+        <Icon name="close" />
+      </button>
+    </div>
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} data-close-menu>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="menu-sheet__actions">
+      <a class="btn btn--pen" href={identity.resumePdf} download><Icon name="download" />Download résumé</a>
+      <button class="btn btn--ghost" type="button" popovertarget="short-version" data-close-menu>Short version</button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.getElementById('site-menu');
+  menu?.querySelectorAll('[data-close-menu]').forEach((el) =>
+    el.addEventListener('click', () => {
+      try {
+        menu.hidePopover();
+      } catch {}
+    }),
+  );
+</script>
+
+<style>
+  .site-nav {
+    position: fixed;
+    inset: 0.75rem 0.75rem auto;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+
+  .site-nav > * {
+    pointer-events: auto;
+  }
+
+  /* Solid pills, no backdrop blur: blur over moving content is the most
+     expensive thing a weak GPU can be asked to do on every scroll frame. */
+  .site-nav__name,
+  .site-nav__links,
+  .site-nav__actions > * {
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--paper));
+    box-shadow: 0 1px 2px rgb(23 26 46 / 0.06);
+    color: var(--ink);
+    border-radius: 999px;
+  }
+
+  .site-nav__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.35rem 1rem 0.35rem 0.55rem;
+    font: 650 1.02rem/1 var(--font-display);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .site-nav__mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .site-nav__mark path {
+    fill: none;
+    stroke: var(--pen);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .site-nav__links ul {
+    display: flex;
+    list-style: none;
+    padding: 0.25rem;
+  }
+
+  .site-nav__links a {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+
+  .site-nav__links a:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+
+  .site-nav__actions {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .site-nav__short,
+  .site-nav__resume,
+  .site-nav__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font: 600 0.95rem/1 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .site-nav__resume {
+    background: var(--paper) !important;
+    color: var(--pen) !important;
+    border-color: var(--pen) !important;
+  }
+
+  .site-nav__resume :global(svg),
+  .site-nav__menu :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .site-nav__menu {
+    display: none;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .site-nav__short:hover,
+  .site-nav__menu:hover,
+  .site-nav__name:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+
+  .site-nav__resume:hover {
+    background: var(--pen) !important;
+    color: #fff !important;
+  }
+
+  .menu-sheet__head button:hover {
+    background: var(--paper-deep);
+  }
+
+  .menu-sheet li a:hover {
+    color: var(--pen);
+  }
+
+  @media (max-width: 1080px) {
+    .site-nav__links {
+      display: none;
+    }
+    .site-nav__menu {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .site-nav__short {
+      display: none;
+    }
+    .site-nav__resume {
+      padding-inline: 0.85rem;
+    }
+  }
+
+  /* Mobile menu sheet */
+  .menu-sheet {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 1rem var(--gutter) 2rem;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .menu-sheet:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-sheet__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 650 1.1rem var(--font-display);
+    min-height: 52px;
+  }
+
+  .menu-sheet__head button {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .menu-sheet__head :global(svg) {
+    width: 1.3rem;
+  }
+
+  .menu-sheet ul {
+    list-style: none;
+    margin-top: 2rem;
+  }
+
+  .menu-sheet li a {
+    display: block;
+    padding: 0.4rem 0;
+    font: 600 clamp(2rem, 9vw, 3rem) / 1.15 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .menu-sheet__actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+</style>

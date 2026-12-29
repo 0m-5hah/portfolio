@@ -1,0 +1,267 @@
+---
+import { experience, caseTime } from '../../data/site';
+const ratio = caseTime.after / caseTime.before;
+const saving = Math.round((1 - ratio) * 100);
+const steps = ['Document validation', 'File naming', 'Risk flagging', 'Case routing'];
+---
+
+<section id="experience" class="xp" data-tone="paper" aria-labelledby="xp-title">
+  <div class="wrap xp__head grid">
+    <div class="xp__title-col">
+      <p class="xp__kicker">Migrate Zone, July 2023 to May 2026</p>
+      <h2 id="xp-title" class="chapter-title"><span data-loop="underline" data-loop-pad="12">Hours off every case</span></h2>
+    </div>
+    <p class="lede xp__intro">
+      At Migrate Zone, staff checked every visa case by hand. While working there part-time during my degree, I helped
+      build the Python workflows that automated those checks.
+    </p>
+  </div>
+
+  <div class="xp-scene" data-scene style={`--ratio:${ratio}`}>
+    <div class="xp-scene__sticky">
+      <div class="wrap">
+        <p class="xp-scene__label">Average case-processing time</p>
+        <div class="xp-bar">
+          <div class="xp-bar__track">
+            <div class="xp-bar__ghost" aria-hidden="true"></div>
+            <div class="xp-bar__fill" data-loop="line" data-loop-y="0.5" data-loop-at="0.08" data-loop-until="0.96" id="loop-xp"></div>
+          </div>
+          <p class="xp-bar__value" aria-live="off">
+            <span class="xp-bar__num">{caseTime.after.toFixed(1)}</span>
+            <span class="xp-bar__unit">hours</span>
+          </p>
+        </div>
+        <p class="xp-scene__caption">
+          From about {caseTime.before.toFixed(1)} hours to {caseTime.after.toFixed(1)}, roughly {saving}% less, after we
+          automated four steps:
+        </p>
+        <ul class="xp-steps">
+          {steps.map((s, i) => <li style={`--i:${i}`}>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap xp__roles lazy-render">
+    <h3 class="visually-hidden">Roles</h3>
+    <ol class="roles" data-loop="vline" data-loop-pad="30" id="loop-roles">
+      {
+        experience.map((r) => (
+          <li class="role">
+            <div class="role__when">
+              <p class="role__dates">{r.dates}</p>
+              <p class="meta">{r.kind}</p>
+            </div>
+            <div class="role__what">
+              <h4>
+                {r.title}
+                <span class="role__org">{r.org}</span>
+              </h4>
+              <ul>
+                {r.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { caseTime } from '../../data/site';
+  const scene = document.querySelector<HTMLElement>('.xp-scene');
+  const fill = scene?.querySelector<HTMLElement>('.xp-bar__fill');
+  const num = scene?.querySelector<HTMLElement>('.xp-bar__num');
+  const ratio = caseTime.after / caseTime.before;
+  scene?.addEventListener('scene', (e) => {
+    const p = (e as CustomEvent<number>).detail;
+    const t = Math.min(1, Math.max(0, (p - 0.15) / 0.6));
+    const eased = t * t * (3 - 2 * t);
+    const scale = 1 - (1 - ratio) * eased;
+    fill?.style.setProperty('--scale', scale.toFixed(4));
+    if (num) num.textContent = (caseTime.before * scale).toFixed(1);
+    scene.dataset.done = t >= 1 ? 'true' : 'false';
+  });
+</script>
+
+<style>
+  .xp {
+    padding-top: clamp(4rem, 10vh, 7rem);
+  }
+
+  .xp__head {
+    align-items: end;
+    row-gap: 1.5rem;
+  }
+
+  .xp__title-col {
+    grid-column: 1 / span 7;
+  }
+
+  .xp__kicker {
+    color: var(--graphite);
+    margin-bottom: 0.75rem;
+  }
+
+  .xp__intro {
+    grid-column: 8 / span 5;
+  }
+
+  .xp-scene {
+    height: 230vh;
+  }
+
+  .xp-scene__sticky {
+    /* Keep repaints inside the pinned stage. */
+    contain: layout paint;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+
+  .xp-scene__label {
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+  }
+
+  .xp-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .xp-bar__track {
+    position: relative;
+    height: clamp(3.5rem, 9vh, 6rem);
+  }
+
+  .xp-bar__ghost,
+  .xp-bar__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+
+  .xp-bar__ghost {
+    border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+
+  /* Scaled with transform, not width, so scrolling never triggers layout. */
+  .xp-bar__fill {
+    --scale: var(--ratio);
+    transform: scaleX(var(--scale));
+    transform-origin: left center;
+    background: color-mix(in srgb, var(--pen) 16%, var(--paper));
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    will-change: transform;
+  }
+
+  html.js .xp-bar__fill {
+    --scale: 1;
+  }
+
+  .xp-bar__value {
+    min-width: 5.5ch;
+    font: 700 var(--step-5) / 0.9 var(--font-display);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp-bar__unit {
+    display: block;
+    font: 500 1rem var(--font-body);
+    letter-spacing: 0;
+    color: var(--graphite);
+    margin-top: 0.4rem;
+  }
+
+  .xp-scene__caption {
+    margin-top: 1.75rem;
+    max-width: 52ch;
+    color: var(--graphite);
+  }
+
+  .xp-steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .xp-steps li {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .roles {
+    list-style: none;
+    border-top: 1.5px solid var(--ink);
+    padding-bottom: clamp(5rem, 12vh, 8rem);
+  }
+
+  .role {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 1rem 2rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .role__dates {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .role h4 {
+    font-size: var(--step-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .role__org {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--graphite);
+    letter-spacing: 0;
+  }
+
+  .role ul {
+    margin-top: 1rem;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.55rem;
+    max-width: 64ch;
+  }
+
+  .role li::marker {
+    color: var(--pen);
+  }
+
+  @media (max-width: 899px) {
+    .xp__title-col,
+    .xp__intro {
+      grid-column: 1 / -1;
+    }
+    .xp-bar {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .role {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

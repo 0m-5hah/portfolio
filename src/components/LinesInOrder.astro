@@ -1,0 +1,254 @@
+---
+/*
+ * A recreation of one Loopi challenge type ("Put it in order") for this page.
+ * Fully keyboard operable: each line has Move up / Move down buttons.
+ */
+const lines = [
+  { id: 'print', code: 'Console.WriteLine(total);', indent: 0 },
+  { id: 'add', code: 'total += i;', indent: 1 },
+  { id: 'init', code: 'int total = 0;', indent: 0 },
+  { id: 'loop', code: 'for (int i = 1; i <= 3; i++)', indent: 0 },
+];
+---
+
+<div class="lio" data-lio>
+  <div class="lio__bar">
+    <span>Level 3, loops</span>
+    <span class="lio__hearts" role="img" aria-label="5 lives">♥♥♥♥♥</span>
+  </div>
+  <p class="lio__q" id="lio-q">Put the lines in order so the program prints the total of 1, 2 and 3.</p>
+  <ol class="lio__lines" aria-labelledby="lio-q">
+    {
+      lines.map((l) => (
+        <li class="lio__line" data-id={l.id} data-indent={l.indent}>
+          <code>{l.code}</code>
+          <span class="lio__moves">
+            <button type="button" data-move="-1" aria-label={`Move “${l.code}” up`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 18V6m0 0-5 5m5-5 5 5" />
+              </svg>
+            </button>
+            <button type="button" data-move="1" aria-label={`Move “${l.code}” down`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6v12m0 0-5-5m5 5 5-5" />
+              </svg>
+            </button>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="lio__foot">
+    <button type="button" class="lio__run">Run it</button>
+    <p class="lio__result" aria-live="polite"></p>
+  </div>
+  <p class="visually-hidden lio__announce" aria-live="polite"></p>
+</div>
+
+<script>
+  const ANSWER = ['init', 'loop', 'add', 'print'];
+  document.querySelectorAll<HTMLElement>('[data-lio]').forEach((root) => {
+    const list = root.querySelector('ol')!;
+    const result = root.querySelector<HTMLElement>('.lio__result')!;
+    const run = root.querySelector<HTMLButtonElement>('.lio__run')!;
+
+    const order = () => Array.from(list.children).map((li) => (li as HTMLElement).dataset.id!);
+
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-move]');
+      if (!btn) return;
+      const li = btn.closest('li')!;
+      const dir = Number(btn.dataset.move);
+      const sibling = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
+      if (!sibling) return;
+      const first = li.getBoundingClientRect().top;
+      if (dir < 0) list.insertBefore(li, sibling);
+      else list.insertBefore(sibling, li);
+      // FLIP so the move is visible, then keep focus on the same button.
+      const delta = first - li.getBoundingClientRect().top;
+      li.animate?.([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
+        duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220,
+        easing: 'cubic-bezier(.22,1,.36,1)',
+      });
+      btn.focus();
+      root.classList.remove('is-right', 'is-wrong');
+      result.textContent = '';
+      const position = Array.from(list.children).indexOf(li) + 1;
+      const announce = root.querySelector<HTMLElement>('.lio__announce');
+      if (announce) announce.textContent = `Moved to line ${position} of ${list.children.length}.`;
+    });
+
+    run.addEventListener('click', () => {
+      const o = order();
+      const pos = (id: string) => o.indexOf(id);
+      let msg = '';
+      if (o.join() === ANSWER.join()) {
+        root.classList.add('is-right');
+        root.classList.remove('is-wrong');
+        result.innerHTML = '';
+        const out = document.createElement('code');
+        out.textContent = '6';
+        result.append('Output: ', out, '. Loopi did it again. Well, you did.');
+        return;
+      }
+      if (pos('init') !== 0) msg = '“total” is used before it exists. Declare it first.';
+      else if (pos('print') < pos('add')) msg = 'Console.WriteLine runs before anything has been added to total.';
+      else if (pos('add') < pos('loop')) msg = '“total += i” sits outside the loop and can’t see i. It belongs straight after the for line.';
+      else msg = 'Not quite. Read it top to bottom and follow the value of total.';
+      root.classList.add('is-wrong');
+      root.classList.remove('is-right');
+      result.textContent = msg;
+    });
+  });
+</script>
+
+<style>
+  .lio {
+    width: min(100%, 26rem);
+    padding: 1.25rem;
+    border-radius: 22px;
+    background: #fbf8f3;
+    color: #1c1b2e;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+    font-size: 0.98rem;
+  }
+
+  .lio__bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: #6c4bff;
+  }
+
+  .lio__hearts {
+    color: #ff4f7b;
+    letter-spacing: 0.1em;
+  }
+
+  .lio__q {
+    margin-top: 0.6rem;
+    font-weight: 650;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .lio__lines {
+    list-style: none;
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .lio__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+    border-radius: 10px;
+    background: #fff;
+    border: 1.5px solid #e7e1d8;
+    position: relative;
+  }
+
+  .lio__line[data-indent='1'] code {
+    padding-left: 1.5em;
+  }
+
+  .lio__line code {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.84rem;
+    color: #3a2fa3;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lio__moves {
+    display: flex;
+    gap: 0.25rem;
+    flex: none;
+  }
+
+  .lio__moves button {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid #e7e1d8;
+    background: #fbf8f3;
+    color: #1c1b2e;
+    cursor: pointer;
+  }
+
+  .lio__moves button:hover {
+    background: #f1ecff;
+  }
+
+  .lio__moves button:focus-visible,
+  .lio__run:focus-visible {
+    outline: 3px solid #6c4bff;
+    outline-offset: 2px;
+  }
+
+  .lio__moves svg {
+    width: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lio__foot {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .lio__run {
+    min-height: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: #ff4fa0;
+    color: #fff;
+    font: 700 1.05rem var(--font-body);
+    box-shadow: 0 4px 0 #d8327e;
+    cursor: pointer;
+  }
+
+  .lio__run:hover {
+    background: #ff3d94;
+  }
+
+  .lio__run:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #d8327e;
+  }
+
+  .lio__result {
+    min-height: 1.5em;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .lio.is-right .lio__result {
+    color: #16794a;
+  }
+
+  .lio.is-right .lio__line {
+    border-color: #9ee0bd;
+  }
+
+  .lio.is-wrong .lio__result {
+    color: #b4235a;
+  }
+
+  .lio__result :global(code) {
+    padding: 0.05rem 0.4rem;
+    border-radius: 5px;
+    background: #e6f7ee;
+  }
+</style>

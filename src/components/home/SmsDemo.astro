@@ -1,0 +1,277 @@
+---
+/* Live demo of the SMS classifier. Calls Om's Hugging Face Space directly; no other backend. */
+const samples = [
+  'WINNER! You have been selected for a free prize. Text CLAIM to 80086 now',
+  'Running ten minutes late, save me a seat?',
+  'Your parcel is waiting. Confirm delivery details at the link below',
+];
+---
+
+<div class="sms" data-api="https://omsshah-spam-classifier-api.hf.space">
+  <form class="sms__form">
+    <label for="sms-input" class="sms__label">Try the live model</label>
+    <textarea
+      id="sms-input"
+      name="message"
+      rows="3"
+      maxlength="300"
+      required
+      spellcheck="false"
+      autocomplete="off"
+      placeholder="Paste a short message, like an SMS…"></textarea>
+    <div class="sms__row">
+      <button class="btn" type="submit">Score this message</button>
+      <span class="sms__samples">
+        Or try:
+        {
+          samples.map((s, i) => (
+            <button type="button" class="sms__sample" data-sample={s}>
+              Example {i + 1}
+            </button>
+          ))
+        }
+      </span>
+    </div>
+  </form>
+
+  <p class="sms__verdict" role="status" aria-live="polite"></p>
+  <div class="sms__out" hidden>
+    <div class="sms__meter" aria-hidden="true"><span></span></div>
+    <p class="sms__legend">Highlighted words moved the score the most.</p>
+    <p class="sms__text"></p>
+    <pre class="sms__trace" aria-label="Model trace"></pre>
+  </div>
+
+  <p class="sms__note">
+    The score measures how much a message reads like bulk or automated text. It is not a scam or safety rating: a
+    one-time code can score high and be perfectly fine. Demonstration build only.
+  </p>
+  <noscript><p class="sms__note">The live demo needs JavaScript.</p></noscript>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.sms').forEach((root) => {
+    const api = root.dataset.api!;
+    const form = root.querySelector('form')!;
+    const input = root.querySelector('textarea')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const out = root.querySelector<HTMLElement>('.sms__out')!;
+    const verdict = root.querySelector<HTMLElement>('.sms__verdict')!;
+    const meter = root.querySelector<HTMLElement>('.sms__meter span')!;
+    const text = root.querySelector<HTMLElement>('.sms__text')!;
+    const trace = root.querySelector<HTMLElement>('.sms__trace')!;
+
+    root.querySelectorAll<HTMLButtonElement>('.sms__sample').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (busy) return;
+        input.value = b.dataset.sample || '';
+        form.requestSubmit();
+      }),
+    );
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const message = input.value.trim().slice(0, 300);
+      if (!message) {
+        input.focus();
+        return;
+      }
+      busy = true;
+      root.querySelectorAll('button').forEach((b) => b.setAttribute('aria-disabled', 'true'));
+      button.textContent = 'Scoring…';
+      out.hidden = false;
+      verdict.textContent = 'Asking the model…';
+      text.textContent = '';
+      trace.textContent = '';
+      meter.style.width = '0%';
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 45000);
+        const res = await fetch(`${api}/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: message }),
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const p = Number(data.spam_probability);
+        if (!Number.isFinite(p)) throw new Error('bad response');
+        const pct = (p * 100).toFixed(1);
+        verdict.textContent = `${pct}% bulk-style. ${p >= 0.65 ? 'Reads like mass or automated messaging.' : p <= 0.35 ? 'Reads like a personal message.' : 'Uncertain.'}`;
+        meter.style.width = `${Math.max(1.5, p * 100)}%`;
+
+        // Rebuild the message with the words that moved the score marked. Text nodes only, no HTML.
+        const spans: { start: number; end: number; delta: number }[] = Array.isArray(data.highlight_spans)
+          ? data.highlight_spans.filter((s: any) => Number.isInteger(s.start) && Number.isInteger(s.end))
+          : [];
+        spans.sort((a, b) => a.start - b.start);
+        let cursor = 0;
+        text.replaceChildren();
+        for (const s of spans.slice(0, 6)) {
+          if (s.start < cursor || s.end > message.length) continue;
+          text.append(document.createTextNode(message.slice(cursor, s.start)));
+          const mark = document.createElement('mark');
+          mark.textContent = message.slice(s.start, s.end);
+          mark.title = `Moved the score by ${(s.delta * 100).toFixed(1)} points`;
+          if (s.delta < 0) mark.className = 'is-down';
+          text.append(mark);
+          cursor = s.end;
+        }
+        text.append(document.createTextNode(message.slice(cursor)));
+        const lines: string[] = data?.trace?.display_lines || [];
+        const ms = data?.trace?.inference_ms;
+        trace.textContent = lines.join('\n') + (ms ? `\n${Number(ms).toFixed(1)} ms on the server` : '');
+      } catch {
+        out.hidden = true;
+        verdict.textContent =
+          'The model didn’t answer. It runs on a free Hugging Face Space that sleeps when idle, so try again in half a minute.';
+      } finally {
+        busy = false;
+        root.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-disabled'));
+        button.textContent = 'Score this message';
+      }
+    });
+  });
+</script>
+
+<style>
+  .sms {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border-radius: 16px;
+    background: var(--night-raise);
+    border: 1px solid var(--night-rule);
+  }
+
+  .sms__label {
+    display: block;
+    font-weight: 650;
+    margin-bottom: 0.5rem;
+  }
+
+  .sms textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 5.5rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--night-rule);
+    background: var(--night);
+    color: var(--night-text);
+    font: 1rem/1.5 var(--font-body);
+  }
+
+  .sms textarea:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .sms__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .sms__samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--night-dim);
+    font-size: 0.95rem;
+  }
+
+  .sms__sample {
+    min-height: 40px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--night-rule);
+    background: transparent;
+    color: var(--night-text);
+    font: 500 0.9rem var(--font-body);
+    cursor: pointer;
+  }
+
+  .sms__sample:hover {
+    border-color: var(--night-dim);
+  }
+
+  .sms__out {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .sms__verdict {
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
+
+  .sms__verdict:empty {
+    display: none;
+  }
+
+  .sms__legend {
+    font-size: var(--step--1);
+    color: var(--night-dim);
+  }
+
+  .sms [aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .sms__meter {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--night);
+    overflow: hidden;
+  }
+
+  .sms__meter span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #8c9bff;
+    transition: width 0.7s var(--ease-out);
+  }
+
+  .sms__text :global(mark) {
+    background: rgb(140 155 255 / 0.28);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 0.15em;
+  }
+
+  .sms__text :global(mark.is-down) {
+    background: rgb(120 220 170 / 0.22);
+  }
+
+  .sms__trace {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--night);
+    color: var(--night-dim);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sms__trace:empty {
+    display: none;
+  }
+
+  .sms__note {
+    font-size: var(--step--1);
+    color: var(--night-dim);
+    max-width: 62ch;
+  }
+</style>

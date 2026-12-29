@@ -1,0 +1,43 @@
+---
+import { identity } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-tone="pen">
+  <div class="wrap site-footer__row">
+    <p>© {year} {identity.name}. Designed and built by me in Sydney.</p>
+    <ul>
+      <li><a href={`mailto:${identity.email}`}>Email</a></li>
+      <li><a href={identity.github} rel="me">GitHub</a></li>
+      <li><a href={identity.resumePdf} download>Résumé</a></li>
+      <li><a href="/resume/">Résumé as a web page</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+    font-size: var(--step--1);
+  }
+
+  .site-footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    list-style: none;
+  }
+
+  .site-footer a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

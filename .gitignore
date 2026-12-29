@@ -1,0 +1,19 @@
+# Build output and dependencies
+dist/
+node_modules/
+.astro/
+
+# Private source material. Contains documents that must never be published
+# (student IDs, internal screenshots, full papers). Copy only reviewed files into public/.
+content/
+
+# Local scratch work, screenshots and test profiles
+.scratch/
+
+# Local editor/agent skill packs
+.kiro/
+
+.env
+.env.*
+.DS_Store
+Thumbs.db

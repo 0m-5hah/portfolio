@@ -1,0 +1,481 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Phone from '../../components/Phone.astro';
+import Icon from '../../components/Icon.astro';
+import LinesInOrder from '../../components/LinesInOrder.astro';
+import '../../styles/case.css';
+
+import home from '../../assets/loopi/home.png';
+import guideA from '../../assets/loopi/guide-explain.png';
+import guideB from '../../assets/loopi/guide-run.png';
+import practice from '../../assets/loopi/practice.png';
+import profile from '../../assets/loopi/profile.png';
+import csBasics from '../../assets/loopi/courses-csharp-basics.jpg';
+import csObjects from '../../assets/loopi/courses-csharp-objects.jpg';
+import csApi from '../../assets/loopi/courses-aspnet-apis.jpg';
+import pyBasics from '../../assets/loopi/courses-python.jpg';
+import pyData from '../../assets/loopi/courses-python-data.jpg';
+import pyPrograms from '../../assets/loopi/courses-python-programs.jpg';
+
+const modes = [
+  { img: 'scene-plan.svg', name: 'Plan the steps', text: 'Order the steps in plain words, then match each one to a line of code.' },
+  { img: 'scene-assemble.svg', name: 'Put it in order', text: 'Drag real lines of code into place until the program works.' },
+  { img: 'scene-debug.svg', name: 'Catch the bug', text: 'Find the broken line, then pick what’s wrong with it.' },
+  { img: 'scene-predict.svg', name: 'Predict the output', text: 'Read the code and say what it prints before it runs.' },
+  { img: 'scene-write.svg', name: 'Write it yourself', text: 'Type a solution and see straight away whether it passes.' },
+];
+
+const ranks = ['Beginner', 'Novice', 'Apprentice', 'Developer', 'Skilled', 'Senior', 'Expert'];
+
+const tracks = [
+  {
+    lang: 'C# and .NET',
+    courses: [
+      { img: csBasics, levels: '1–5', name: 'C# basics', text: 'Variables, input, loops, methods and collections.' },
+      { img: csObjects, levels: '6–10', name: 'Object-oriented C#', text: 'Classes, interfaces, exceptions, LINQ and async.' },
+      { img: csApi, levels: '11–18', name: 'Web APIs with ASP.NET Core', text: 'Projects, DI, REST, EF Core, auth, tests and Azure.' },
+    ],
+  },
+  {
+    lang: 'Python',
+    courses: [
+      { img: pyBasics, levels: '1–5', name: 'Python basics', text: 'Variables, f-strings, conditions, loops, functions and lists.' },
+      { img: pyData, levels: '6–10', name: 'Working with data', text: 'Dictionaries, records, sorting and cleaning up text.' },
+      { img: pyPrograms, levels: '11–15', name: 'Building bigger programs', text: 'Errors, input validation, your own objects and import.' },
+    ],
+  },
+];
+---
+
+<Base
+  title="Loopi case study · Om Shah"
+  themeColor="#14132a"
+  description="How Om Shah designed and built Loopi, a mobile app that teaches C# and Python through real code, on-device answer checking and an Elo-style rating."
+>
+  <div class="loopi-case" data-tone="loopi">
+    <header class="case-hero wrap">
+      <a class="case-hero__back" href="/#loopi">Back to the overview</a>
+      <h1 class="case-hero__title">
+        <span class="case-logo" data-loop="underline" data-loop-pad="14" id="loop-case-title">
+          <img src="/brand/loopi/logo-light.svg" alt="Loopi" width="500" height="290" />
+        </span>
+      </h1>
+      <div class="grid case-hero__grid">
+        <div class="case-hero__lede">
+          <p class="lede">
+            Loopi teaches people to code on their phone by making them work with real code: planning it, putting it in
+            order, fixing it, predicting it and writing it. I design and build it on my own.
+          </p>
+          <div class="case-hero__phone">
+            <Phone
+              screens={[
+                {
+                  src: home,
+                  alt: 'Loopi’s home screen: Python basics, level 1 of 5, an isometric path towards the Assessment Centre, and a pink card inviting you to start the guide.',
+                },
+              ]}
+              loop
+              eager
+            />
+          </div>
+        </div>
+        <dl class="case-facts">
+          <div><dt>Role</dt><dd>Solo designer and developer</dd></div>
+          <div><dt>When</dt><dd>2026, ongoing</dd></div>
+          <div><dt>Platform</dt><dd>iOS and Android, built with React Native and Expo</dd></div>
+          <div><dt>Status</dt><dd>Coming to the App Store and Google Play in January or February 2027.</dd></div>
+          <div>
+            <dt>Links</dt>
+            <dd>
+              <a href="https://learnloopi.com/" rel="noopener" target="_blank">learnloopi.com<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span></a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <section class="case-section lazy-render" aria-labelledby="l-problem">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-problem">The problem</h2></div>
+          <div class="case-section__body">
+            <p class="lede">
+              A phone is good for five spare minutes, but it’s a hard place to learn to code. Reading about code on a
+              small screen isn’t the same as working with it.
+            </p>
+            <p>
+              I wanted a course where every minute on the phone is spent doing something with real code, where mistakes
+              teach you something, and where difficulty follows what you can actually do rather than how far you’ve
+              scrolled.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section modes lazy-render" aria-labelledby="l-modes">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-modes">Five ways to practise</h2></div>
+          <div class="case-section__body">
+            <p>
+              Every lesson mixes these up, so learners plan, read, fix and write code instead of just watching it. Loopi
+              checks each answer by running it on the phone and looking at the result, so a correct answer written a
+              different way still passes.
+            </p>
+          </div>
+        </div>
+        <ul class="modes__list">
+          {
+            modes.map((m) => (
+              <li>
+                <div class="modes__art">
+                  <img src={`/brand/loopi/${m.img}`} alt="" width="160" height="160" loading="lazy" />
+                </div>
+                <h3>{m.name}</h3>
+                <p>{m.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-try">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-try">Try one</h2></div>
+          <div class="case-section__body try">
+            <LinesInOrder />
+            <div class="try__note">
+              <p>
+                This is a small recreation of a “put it in order” challenge, built for this page. Try a wrong order first.
+              </p>
+              <p>
+                In Loopi, every wrong option names the mistake behind it. A wrong answer should leave you knowing more
+                than a right guess would.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-rating">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-rating">Difficulty that follows you</h2></div>
+          <div class="case-section__body">
+            <p class="lede">Each language has its own rating. It starts at 800 and moves both ways.</p>
+            <p>
+              The rating works like Elo in chess, so challenges have ratings too. The Plan challenge on the practice
+              screen below is rated 1030. Doing well on hard challenges raises your rating, and revealing the answer or
+              doing poorly lowers it. A higher rating unlocks harder lessons early, so confident learners can move ahead
+              and struggling ones aren’t pushed too fast.
+            </p>
+            <ol class="ranks" aria-label="Ranks, from lowest to highest">
+              {ranks.map((r, i) => <li style={`--i:${i}`}>{r}</li>)}
+            </ol>
+            <div class="shots">
+              <figure class="case-figure">
+                <Phone screens={[{ src: practice, alt: 'Loopi’s Practice screen with weights from light to heavy and a Plan challenge rated 1030.' }]} />
+                <figcaption>In Practice you pick a weight. Lighter challenges give you more of the answer.</figcaption>
+              </figure>
+              <figure class="case-figure">
+                <Phone screens={[{ src: profile, alt: 'Loopi profile showing a Python rating of 800, Beginner, 100 points from Novice.' }]} />
+                <figcaption>A new Python learner: 800, Beginner, 100 points from Novice.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-explain">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-explain">Explanations, ready when you want them</h2></div>
+          <div class="case-section__body">
+            <ul class="bullets">
+              <li><strong>A short guide before each level.</strong> A few chapters and a quiz, so a new topic never starts cold.</li>
+              <li><strong>Line-by-line walkthroughs.</strong> Step through a program and watch the variables and the screen change.</li>
+              <li><strong>Explain this line.</strong> Tap any line for a plain-English explanation, and save it to a notebook on your phone.</li>
+              <li><strong>Review.</strong> Collects the mistakes you repeat and the topics that need work, then sends you to practise them.</li>
+            </ul>
+            <div class="shots">
+              <figure class="case-figure">
+                <Phone screens={[{ src: guideA, alt: 'A Loopi guide chapter explaining print() with a two-line Python program about a bakery.' }]} />
+                <figcaption>Guides use everyday comparisons: print() is the chalkboard outside a bakery.</figcaption>
+              </figure>
+              <figure class="case-figure">
+                <Phone screens={[{ src: guideB, alt: 'Loopi running a program one line at a time, with variables and screen output panels.' }]} />
+                <figcaption>Watching a program run, one line at a time.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-phone">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-phone">Made for a phone on a train</h2></div>
+          <div class="case-section__body">
+            <div class="case-split">
+              <div>
+                <h3>Works offline</h3>
+                <p>Lessons and answer checking run on the phone, so a tunnel doesn’t end a lesson.</p>
+              </div>
+              <div>
+                <h3>No account needed</h3>
+                <p>Start as a guest with progress kept on the device. Signing in later only adds a backup.</p>
+              </div>
+              <div>
+                <h3>Every lesson stays free</h3>
+                <p>You get five lives, and one comes back every hour. Watching an optional ad or paying only gets a life back sooner. No lesson is locked behind a payment.</p>
+              </div>
+              <div>
+                <h3>No ads in lessons</h3>
+                <p>An ad only appears if you choose to watch one for a life, and you can always skip it.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-courses">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-courses">33 levels, two languages</h2></div>
+          <div class="case-section__body">
+            <p>Each language is a track of courses, and each course builds on the one before and ends at an Assessment Centre. There are over 500 challenges across both languages.</p>
+          </div>
+        </div>
+        {
+          tracks.map((t) => (
+            <div class="track">
+              <h3>{t.lang}</h3>
+              <ul>
+                {t.courses.map((c) => (
+                  <li>
+                    <Image src={c.img} alt="" widths={[400, 700]} sizes="(max-width: 700px) 90vw, 30vw" loading="lazy" />
+                    <p class="track__levels">Levels {c.levels}</p>
+                    <h4>{c.name}</h4>
+                    <p>{c.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <p class="track__next">Planned next: JavaScript, SQL, HTML and CSS, C++, and three courses on AI.</p>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="l-role">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="l-role">What I did</h2></div>
+          <div class="case-section__body">
+            <div class="case-split">
+              <div>
+                <h3>My part</h3>
+                <ul class="bullets">
+                  <li>Product and interaction design, from onboarding to the practice screen.</li>
+                  <li>The app itself, in React Native with Expo, for iOS and Android.</li>
+                  <li>The curriculum, guides and challenges for both languages.</li>
+                  <li>The rating system, lives and progression rules.</li>
+                  <li>The mascot, the course illustrations and their animation.</li>
+                  <li>The marketing site, privacy policy and account-deletion pages.</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Decisions I’d defend</h3>
+                <ul class="bullets">
+                  <li><strong>Check answers by running them.</strong> Matching text would reject correct answers written differently. Running the code is harder to build, but it’s fairer to learners.</li>
+                  <li><strong>Guest first.</strong> Asking for an account before the first lesson loses people. Progress lives on the device until someone wants a backup.</li>
+                  <li><strong>Lives that never lock content.</strong> They pace a session without putting any lesson behind a payment.</li>
+                  <li><strong>A rating that can fall.</strong> Revealing an answer costs a few points, so the rating reflects what you can actually do.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="case-next wrap" aria-label="Next case study">
+      <a href="/work/eightscope/">
+        <p>Next case study</p>
+        <strong>EightScope</strong>
+      </a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .loopi-case {
+    --rule-c: rgb(255 255 255 / 0.14);
+    --marker: var(--loopi-pink);
+    background: var(--loopi-night);
+    color: #f4f1fa;
+  }
+
+  .loopi-case :global(.case-hero__back) {
+    color: #d6d0ec;
+  }
+
+  .case-logo img {
+    width: clamp(14rem, 8rem + 26vw, 34rem);
+    height: auto;
+  }
+
+  .case-hero__phone {
+    margin-top: 3rem;
+    margin-left: 1rem;
+  }
+
+  .modes__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .modes__art {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: #fbf8f3;
+    padding: 0.75rem;
+  }
+
+  .modes__list h3 {
+    margin-top: 1rem;
+    font-size: 1.2rem;
+  }
+
+  .modes__list p {
+    margin-top: 0.35rem;
+    color: #cfc8e8;
+    font-size: 0.98rem;
+  }
+
+  .try {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 2.5rem;
+  }
+
+  .try__note {
+    display: grid;
+    gap: 1rem;
+    color: #ddd7f0;
+    max-width: 34ch;
+  }
+
+  .ranks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    counter-reset: r;
+  }
+
+  .ranks li {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: color-mix(in srgb, var(--loopi-violet) calc(var(--i) * 12%), transparent);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 3rem;
+    margin-top: 1rem;
+  }
+
+  .shots :global(.phone) {
+    --w: min(270px, 70vw);
+  }
+
+  .shots figcaption {
+    max-width: 28ch;
+  }
+
+  .track {
+    margin-top: 3rem;
+  }
+
+  .track h3 {
+    font-size: var(--step-2);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .track ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .track :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+
+  .track__levels {
+    margin-top: 0.9rem;
+    font-size: var(--step--1);
+    color: #b9b2d6;
+  }
+
+  .track h4 {
+    margin-top: 0.2rem;
+    font-size: 1.25rem;
+  }
+
+  .track li > p:last-child {
+    margin-top: 0.3rem;
+    color: #cfc8e8;
+  }
+
+  .track__next {
+    margin-top: 2.5rem;
+    color: #cfc8e8;
+  }
+
+  .case-next {
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  @media (max-width: 1000px) {
+    .modes__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .try {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .modes__list {
+      grid-template-columns: 1fr 1fr;
+    }
+    .track ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

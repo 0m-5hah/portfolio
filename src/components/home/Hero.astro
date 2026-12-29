@@ -1,0 +1,296 @@
+---
+import Icon from '../Icon.astro';
+import { identity, next } from '../../data/site';
+
+const index = [
+  { href: '#loopi', name: 'Loopi', what: 'A phone app that teaches coding with real code', when: 'Now' },
+  { href: '#eightscope', name: 'EightScope', what: 'External attack-surface monitoring for small businesses', when: '2026' },
+  { href: '#experience', name: 'Migrate Zone', what: 'Python automation that cut case-processing time by a third', when: '2023–26' },
+  { href: '#lab', name: 'Sentinel and labs', what: 'A vulnerability scanner and detection labs', when: '2025' },
+];
+---
+
+<section class="hero" data-tone="paper" aria-labelledby="hero-title">
+  <!-- One light, high and to the left. Everything in the hero is lit and shadowed from it. -->
+  <div class="hero__light" aria-hidden="true"></div>
+  <div class="wrap hero__wrap">
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__name" data-loop="scribble" data-loop-pad="26" data-loop-shadow="1" id="loop-hero">Om<br class="hero__br" /> Shah</span>
+      <span class="visually-hidden">, cybersecurity graduate and software developer</span>
+    </h1>
+
+    <div class="hero__body">
+      <p class="lede hero__lede">
+        I’m a cybersecurity graduate from UTS, and I build software. At the moment I’m building Loopi, an app that
+        teaches people to code. I also built EightScope, which shows a business what attackers can see from outside,
+        and at Migrate Zone I helped build Python workflows that cut case-processing time by about a third.
+      </p>
+
+      <div class="hero__side">
+        <a class="hero__offer" href="#next" data-loop="scribble" data-loop-pad="16" data-loop-offset="0.45" id="loop-offer">
+          <span class="hero__offer-badge"><Icon name="check" />Offer accepted</span>
+          <span class="hero__offer-role">{next.role}, {next.organisation}</span>
+          <span class="hero__offer-when" data-date={next.startsISO} data-before={`Starting ${next.starts}`} data-after={`Since ${next.starts}`}>
+            From {next.starts}
+          </span>
+        </a>
+        <div class="hero__actions">
+          <a class="btn btn--pen" href={identity.resumePdf} download><Icon name="download" />Download résumé</a>
+          <a class="btn btn--ghost" href={`mailto:${identity.email}`}>Email me</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="hero__index" aria-label="Jump to work">
+      <ul>
+        {
+          index.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="hero__index-name">{item.name}</span>
+                <span class="hero__index-what">{item.what}</span>
+                <span class="hero__index-when">{item.when}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --shadow: 23 26 46;
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    padding-top: clamp(6.5rem, 14vh, 9rem);
+    padding-bottom: 2rem;
+  }
+
+  /* The light: a bright pool falling from the top left, and the paper
+     dimming away from it towards the lower right. It fades out before the
+     section ends so the hero still meets the next chapter on plain paper. */
+  .hero__light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 62% 70% at 8% -6%, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.5) 38%, rgb(255 255 255 / 0) 72%),
+      radial-gradient(ellipse 75% 80% at 104% 92%, rgb(var(--shadow) / 0.075), rgb(var(--shadow) / 0) 70%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.18), rgb(var(--shadow) / 0.03));
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  .hero__wrap {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .hero__title {
+    font-size: var(--step-hero);
+    font-weight: 720;
+    letter-spacing: -0.055em;
+    line-height: 0.86;
+    margin-top: clamp(1rem, 4vh, 3rem);
+    margin-left: clamp(0.5rem, 3vw, 3rem);
+  }
+
+  /* The name stands slightly off the page: a tight contact shadow, then a
+     longer, softer one cast down and to the right, away from the light. */
+  .hero__name {
+    display: inline-block;
+    padding-inline: 0.04em;
+    text-shadow:
+      0.006em 0.009em 0 rgb(var(--shadow) / 0.1),
+      0.02em 0.03em 0.025em rgb(var(--shadow) / 0.1),
+      0.055em 0.085em 0.09em rgb(var(--shadow) / 0.08),
+      0.13em 0.2em 0.24em rgb(var(--shadow) / 0.06);
+  }
+
+  /* Raised controls share the same light. */
+  .hero__actions :global(.btn) {
+    box-shadow:
+      1px 2px 2px rgb(var(--shadow) / 0.08),
+      4px 8px 16px -6px rgb(var(--shadow) / 0.28);
+  }
+
+  .hero__actions :global(.btn--ghost) {
+    background: rgb(255 255 255 / 0.55);
+  }
+
+
+  .hero__index {
+    box-shadow: 0 -1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  /* An explicit break keeps the loop centred on the name when it wraps. */
+  .hero__br {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .hero__br {
+      display: inline;
+    }
+  }
+
+  .hero__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 5rem);
+    align-items: end;
+  }
+
+  .hero__lede {
+    max-width: 40ch;
+  }
+
+  .hero__side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  /* The accepted offer: a raised card in the same light as the rest of the hero. */
+  .hero__offer {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.25rem 1.1rem;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.7);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow:
+      1px 2px 3px rgb(var(--shadow) / 0.06),
+      8px 14px 30px -14px rgb(var(--shadow) / 0.35);
+    text-decoration: none;
+    max-width: 30rem;
+    transition: translate 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  }
+
+  .hero__offer:hover {
+    translate: 0 -2px;
+    box-shadow:
+      1px 2px 3px rgb(var(--shadow) / 0.06),
+      10px 18px 34px -14px rgb(var(--shadow) / 0.42);
+  }
+
+  .hero__offer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    justify-self: start;
+    padding: 0.2rem 0.65rem 0.2rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pen) 12%, white);
+    color: var(--pen);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .hero__offer-badge :global(svg) {
+    width: 1rem;
+  }
+
+  .hero__offer-role {
+    font: 650 1.3rem/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .hero__offer-when {
+    color: var(--graphite);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .hero__index {
+    margin-top: auto;
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .hero__index ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hero__index li + li {
+    border-left: 1px solid var(--rule);
+  }
+
+  .hero__index a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.75rem;
+    height: 100%;
+    padding: 1rem 1.1rem 1.1rem;
+    text-decoration: none;
+    transition: background-color 0.25s;
+  }
+
+  .hero__index li:first-child a {
+    padding-left: 0;
+  }
+
+  .hero__index a:hover {
+    background: var(--paper-deep);
+  }
+
+  .hero__index-name {
+    font: 650 1.15rem/1.2 var(--font-display);
+  }
+
+  .hero__index-when {
+    font-size: var(--step--1);
+    color: var(--graphite);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero__index-what {
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+    color: var(--graphite);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 900px) {
+    .hero__body {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .hero__index ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero__index li:nth-child(3) {
+      border-left: 0;
+    }
+    .hero__index li:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+    }
+    .hero__index li:nth-child(3) a {
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .hero__index ul {
+      grid-template-columns: 1fr;
+    }
+    .hero__index li + li {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .hero__index a {
+      padding-left: 0;
+    }
+  }
+</style>

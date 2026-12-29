@@ -1,0 +1,244 @@
+---
+/*
+ * Loopi's mascot, rebuilt as a jointed figure so it can move.
+ * Proportions and colours follow the official artwork from learnloopi.com.
+ *
+ * It appears ("pops out") once the scroll line has drawn its outline, signalled by
+ * data-loop-state="visited" on this element (see motion.ts). It then follows the step
+ * showing in the nearest [data-steps] story and changes pose with it, reaching out to
+ * tap the phone each time the screen changes.
+ *
+ * Joints are rotated with SVG transform attributes, so every limb turns about its own
+ * joint. Every limb hangs straight down at 0deg; negative angles swing it to the
+ * figure's front (the right).
+ */
+interface Props {
+  class?: string;
+  /** Scene progress at which the line draws this mascot. */
+  at?: number;
+  media?: 'desktop' | 'mobile';
+  poses?: string[];
+  label?: string;
+}
+const { class: cls = '', at, media, poses = [], label = 'Loopi, the app’s mascot' } = Astro.props;
+---
+
+<div
+  class:list={['mascot', cls]}
+  data-loop="mascot"
+  data-loop-pad="0"
+  data-loop-at={at}
+  data-loop-media={media}
+  data-poses={poses.join(',')}
+  role="img"
+  aria-label={label}
+>
+  <svg viewBox="0 0 400 400" aria-hidden="true">
+    <ellipse class="m-floor" cx="200" cy="378" rx="62" ry="10"></ellipse>
+    <g class="m-sparks" fill="#FFB627">
+      <path d="M124,26.6 Q129.1,37.5 140,42.6 Q129.1,47.8 124,58.6 Q118.9,47.8 108,42.6 Q118.9,37.5 124,26.6Z"></path>
+      <path d="M276,13.8 Q280.1,22.5 288.8,26.6 Q280.1,30.7 276,39.4 Q271.9,30.7 263.2,26.6 Q271.9,22.5 276,13.8Z"></path>
+      <path d="M296,89 Q299.1,95.6 305.6,98.6 Q299.1,101.7 296,108.2 Q292.9,101.7 286.4,98.6 Q292.9,95.6 296,89Z"></path>
+    </g>
+    <g transform="translate(200 259.5)">
+      <g data-j="body">
+        <g class="m-far">
+          <g data-j="hipL"><line y2="56"></line><g transform="translate(0 56)"><g data-j="kneeL"><line y2="54"></line></g></g></g>
+          <g transform="translate(0 -72)"><g data-j="shL"><line y2="44"></line><g transform="translate(0 44)"><g data-j="elL"><line y2="42"></line></g></g></g></g>
+        </g>
+        <line x1="0" y1="0" x2="0" y2="-72"></line>
+        <line class="m-neck" x1="0" y1="-72" x2="1" y2="-82"></line>
+        <g transform="translate(5 -122)">
+          <g data-j="head">
+            <path class="m-antenna" d="M-3,-38 C-1,-48 10,-54 15,-62 C19,-69 12,-76 5,-72 C-2,-68 0,-56 10,-54 C17,-53 24,-56 28,-61"></path>
+            <circle class="m-skull" r="40"></circle>
+            <g transform="translate(3.5 0)">
+              <g data-j="eyes"><circle cx="-13" cy="-5" r="5.5"></circle><circle cx="13" cy="-5" r="5.5"></circle></g>
+              <path class="m-mouth" d="M-14,9 Q0,23 14,9"></path>
+            </g>
+          </g>
+        </g>
+        <g data-j="hipR"><line y2="56"></line><g transform="translate(0 56)"><g data-j="kneeR"><line y2="54"></line></g></g></g>
+        <g transform="translate(0 -72)"><g data-j="shR"><line y2="44"></line><g transform="translate(0 44)"><g data-j="elR"><line y2="42"></line></g></g></g></g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+  type Pose = Record<string, number>;
+  const BASE: Pose = { shR: -18, elR: -8, shL: 16, elL: -6, hipR: -6, kneeR: 3, hipL: 6, kneeL: -3, head: 6 };
+  const POSES: Record<string, Pose> = {
+    wave: { shR: -150, elR: -30 },
+    read: { shR: -60, elR: -75, shL: -35, elL: 70, head: 14 },
+    point: { shR: -92, elR: 6, head: 10 },
+    lift: { shR: -168, elR: 0, shL: 168, elL: 0, hipR: -14, hipL: 14, head: 0 },
+    cheer: { shR: -150, elR: 18, shL: 150, elL: -18, head: 0 },
+    walk: { shR: 22, shL: -22, head: 4 },
+    tap: { shR: -98, elR: -12, head: 12 },
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.mascot').forEach((m) => {
+    const joints = new Map<string, SVGGElement>();
+    m.querySelectorAll<SVGGElement>('[data-j]').forEach((g) => joints.set(g.dataset.j!, g));
+    const sparks = m.querySelector<SVGGElement>('.m-sparks');
+    const poses = (m.dataset.poses || 'wave').split(',').filter(Boolean);
+    let pose = poses[0];
+    let tapUntil = 0;
+    const current: Pose = { ...BASE, ...POSES[pose] };
+    let live = false;
+    let raf = 0;
+
+    const target = (name: string): Pose => ({ ...BASE, ...(POSES[name] || {}) });
+
+    function render(t: number) {
+      const now = t / 1000;
+      const name = t < tapUntil ? 'tap' : pose;
+      const goal = target(name);
+      const still = reduce.matches;
+      // Ease every joint towards its target for this pose.
+      for (const k in goal) current[k] += (goal[k] - current[k]) * (still ? 1 : 0.18);
+      const extra: Pose = {};
+      let lift = 0;
+      if (!still) {
+        lift = Math.sin(now * 2.4) * 4; // breathing bob
+        if (name === 'wave') extra.elR = Math.sin(now * 7) * 24;
+        if (name === 'walk') {
+          extra.hipR = Math.sin(now * 8) * 22;
+          extra.hipL = -Math.sin(now * 8) * 22;
+          extra.kneeR = Math.max(0, -Math.sin(now * 8)) * 26;
+          extra.kneeL = Math.max(0, Math.sin(now * 8)) * 26;
+          extra.shR = -Math.sin(now * 8) * 20;
+          extra.shL = Math.sin(now * 8) * 20;
+          lift += Math.abs(Math.sin(now * 8)) * -4;
+        }
+        if (name === 'lift') lift += (Math.sin(now * 5) + 1) * 5;
+        if (name === 'cheer') lift -= Math.abs(Math.sin(now * 4)) * 30;
+        if (name === 'tap') lift -= 10;
+      }
+      for (const [k, g] of joints) {
+        if (k === 'body') {
+          g.setAttribute('transform', `translate(0 ${lift.toFixed(1)})`);
+        } else if (k === 'eyes') {
+          const blink = !still && now % 4.4 > 4.25 ? 0.15 : 1;
+          g.setAttribute('transform', `translate(0 -5) scale(1 ${blink}) translate(0 5)`);
+        } else {
+          const a = (current[k] ?? 0) + (extra[k] ?? 0);
+          g.setAttribute('transform', `rotate(${a.toFixed(1)})`);
+        }
+      }
+      if (sparks) sparks.style.opacity = name === 'cheer' && !still ? String(0.5 + Math.sin(now * 8) * 0.5) : '0';
+      if (live && !still) raf = requestAnimationFrame(render);
+    }
+
+    function start() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(render);
+    }
+
+    // Animate only while visible and after the line has drawn it in.
+    const check = () => {
+      live = visible && m.dataset.loopState === 'visited';
+      if (live || reduce.matches) start();
+    };
+    let visible = false;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      check();
+    }).observe(m);
+    m.addEventListener('loopstate', check);
+
+    const story = m.closest('[data-steps]');
+    story?.addEventListener('step', (e) => {
+      const i = (e as CustomEvent<number>).detail;
+      const next = poses[Math.min(i, poses.length - 1)];
+      if (next === pose) return;
+      pose = next;
+      if (!reduce.matches) tapUntil = performance.now() + 420;
+      start();
+    });
+
+    render(performance.now());
+  });
+</script>
+
+<style>
+  .mascot {
+    --violet: #8b6cff;
+    width: 150px;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .mascot svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .mascot line,
+  .m-antenna,
+  .m-mouth {
+    stroke: var(--violet);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  .mascot line {
+    stroke-width: 22;
+  }
+
+  .m-neck {
+    stroke-width: 21;
+  }
+
+  .m-antenna {
+    stroke-width: 8;
+  }
+
+  .m-skull {
+    fill: var(--violet);
+  }
+
+  [data-j='eyes'] circle {
+    fill: #fbf8f3;
+  }
+
+  .m-mouth {
+    stroke: #fbf8f3;
+    stroke-width: 5.5;
+  }
+
+  .m-far {
+    opacity: 0.55;
+  }
+
+  .m-floor {
+    fill: #000;
+    opacity: 0.2;
+  }
+
+  .m-sparks {
+    opacity: 0;
+  }
+
+  /* Hidden until the line has drawn its outline, then it pops out. */
+  .mascot {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 18px;
+    transition:
+      opacity 0.3s ease,
+      scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .mascot[data-loop-state='visited'],
+  :global(html:not(.js)) .mascot {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+</style>

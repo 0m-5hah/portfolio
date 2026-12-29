@@ -1,0 +1,278 @@
+---
+import Icon from '../Icon.astro';
+import { education, skills } from '../../data/site';
+---
+
+<section id="about" class="about tone dusk-in" data-tone="paper" style="--from: var(--night)" aria-labelledby="about-title">
+  <div class="wrap about__head grid">
+    <h2 id="about-title" class="chapter-title about__title"><span data-loop="scribble" data-loop-pad="16">About</span></h2>
+    <div class="about__intro prose">
+      <p class="lede">
+        I like work where security and software overlap, like automating a check people do by hand, or showing a
+        business a risk it can’t see.
+      </p>
+      <p>
+        For most of my degree I worked part-time as an automation engineer, building tools for staff who weren’t
+        developers. I learned to write guides they could follow, to make tools they could run without me, and to check
+        whether each change actually saved them time.
+      </p>
+      <p>
+        At uni I focused on hands-on security: scanning, detection, forensics and cloud. Outside uni I build my own
+        products, from the first sketch through to a working app.
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap edu grid lazy-render">
+    <div class="edu__main">
+      <p class="edu__years">{education.years}</p>
+      <h3 class="edu__degree"><span data-loop="underline" data-loop-pad="10">{education.degree}</span></h3>
+      <p class="edu__school">{education.school}</p>
+      <p class="edu__study">
+        Relevant study: {education.relevantStudy.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
+      </p>
+    </div>
+    <ul class="edu__work">
+      {
+        education.coursework.map((c) => (
+          <li>
+            <h4>{c.title}</h4>
+            <p>{c.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="wrap skills lazy-render">
+    <h3 class="skills__title"><span data-loop="underline" data-loop-pad="10">Skills, and where I’ve used them</span></h3>
+    <div class="skills__grid">
+      {
+        skills.map((g) => (
+          <div class="skills__group">
+            <h4>{g.area}</h4>
+            <ul>
+              {g.items.map((i) => (
+                <li>
+                  <span class="skills__name">{i.name}</span>
+                  <span class="skills__where">{i.where}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wrap writing lazy-render">
+    <h3 class="skills__title">Writing from the degree</h3>
+    <ul class="writing__list">
+      {
+        education.writing.map((w) => (
+          <li>
+            <div>
+              <h4>
+                {w.href ? (
+                  <a href={w.href} class="writing__link">
+                    {w.title}
+                    <span class="visually-hidden">(PDF)</span>
+                  </a>
+                ) : (
+                  w.title
+                )}
+              </h4>
+              <p>{w.text}</p>
+            </div>
+            <p class="meta">
+              {w.meta}
+              <br />
+              {w.href ? 'PDF, linked from the title' : 'Available on request'}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-bottom: clamp(5rem, 12vh, 8rem);
+  }
+
+  .about__head {
+    row-gap: 2rem;
+    padding-top: clamp(2rem, 6vh, 4rem);
+  }
+
+  .about__title {
+    grid-column: 1 / span 4;
+  }
+
+  .about__intro {
+    grid-column: 5 / span 8;
+  }
+
+  .about__intro .lede {
+    max-width: 34ch;
+    font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem);
+    line-height: 1.3;
+  }
+
+  .about__intro p:not(.lede) {
+    color: #3c4152;
+  }
+
+  .edu {
+    margin-top: clamp(4rem, 10vh, 7rem);
+    padding-top: 2rem;
+    border-top: 1.5px solid var(--ink);
+    row-gap: 2rem;
+  }
+
+  .edu__main {
+    grid-column: 1 / span 5;
+  }
+
+  .edu__years {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edu__degree {
+    font-size: var(--step-3);
+    margin-top: 0.5rem;
+  }
+
+  .edu__school {
+    margin-top: 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .edu__study {
+    margin-top: 1.25rem;
+    color: var(--graphite);
+    max-width: 40ch;
+  }
+
+  .edu__work {
+    grid-column: 6 / span 7;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem 2rem;
+  }
+
+  .edu__work h4,
+  .skills__group h4 {
+    font-size: 1.15rem;
+  }
+
+  .edu__work p {
+    margin-top: 0.4rem;
+    color: #3c4152;
+  }
+
+  .skills,
+  .writing {
+    margin-top: clamp(4rem, 10vh, 6rem);
+  }
+
+  .skills__title {
+    font-size: var(--step-2);
+    padding-bottom: 1.25rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .skills__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+
+  .skills__group ul {
+    list-style: none;
+    margin-top: 0.75rem;
+  }
+
+  .skills__group li {
+    display: grid;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .skills__name {
+    font-weight: 550;
+  }
+
+  .skills__where {
+    font-size: 0.88rem;
+    color: var(--graphite);
+  }
+
+  .writing__list {
+    list-style: none;
+  }
+
+  .writing__list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 0.5rem 2rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .writing__list h4 {
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .writing__list li p:not(.meta) {
+    margin-top: 0.35rem;
+    color: #3c4152;
+    max-width: 64ch;
+  }
+
+  .writing__link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  .writing__pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .writing__pdf :global(svg) {
+    width: 1rem;
+  }
+
+  @media (max-width: 1000px) {
+    .skills__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .about__title,
+    .about__intro,
+    .edu__main,
+    .edu__work {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .edu__work,
+    .skills__grid {
+      grid-template-columns: 1fr;
+    }
+    .writing__list li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

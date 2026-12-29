@@ -1,0 +1,351 @@
+---
+import { Image } from 'astro:assets';
+import Phone from '../Phone.astro';
+import Mascot from '../Mascot.astro';
+import onboarding from '../../assets/loopi/onboarding-level.png';
+import home from '../../assets/loopi/home.png';
+import guideA from '../../assets/loopi/guide-explain.png';
+import guideB from '../../assets/loopi/guide-run.png';
+import practice from '../../assets/loopi/practice.png';
+import profile from '../../assets/loopi/profile.png';
+import path from '../../assets/loopi/path.png';
+
+const steps = [
+  {
+    title: 'Start where you are',
+    text: 'Pick C# or Python, say how much you already know and set a daily goal. Each language keeps its own progress, so switching costs nothing.',
+    src: onboarding,
+    alt: 'Loopi onboarding screen asking for a daily goal, from 1 to 10 challenges a day, with the mascot beside the heading.',
+  },
+  {
+    title: 'Read a short guide first',
+    text: 'Every level starts with a few short chapters and a quiz. They use plain language and everyday comparisons, so you never start a new topic cold.',
+    src: guideA,
+    alt: 'A Loopi guide chapter titled “Make the screen talk”, explaining print() with a two-line Python program.',
+  },
+  {
+    title: 'Watch the code run',
+    text: 'Step through a program one line at a time. The variables and the screen update as each line runs.',
+    src: guideB,
+    alt: 'Loopi’s line-by-line walkthrough: line 1 highlighted, an empty variables panel, and the screen showing “Welcome to Pip’s Bakery!”.',
+  },
+  {
+    title: 'Practise five ways',
+    text: 'There are five kinds of challenge: plan, build, predict, debug and write. Lighter challenges give you more of the answer, and heavier ones leave more to you. Loopi checks your answer by running it on the phone, so a correct answer written a different way still passes.',
+    src: practice,
+    alt: 'Loopi’s Practice screen: a mascot beside a rack of weights from light to heavy, and filters for Plan, Build, Predict, Bug and Write.',
+  },
+  {
+    title: 'A rating that moves both ways',
+    text: 'Your rating in each language starts at 800. It goes up when you do well on hard challenges and down when you reveal an answer. Challenges have ratings too, and a higher rating unlocks harder lessons early.',
+    src: profile,
+    alt: 'Loopi profile screen showing a Python rating of 800, Beginner, with 100 points to Novice.',
+  },
+  {
+    title: 'A path you can see',
+    text: '33 levels across C# and Python, with an assessment at the end of each course.',
+    src: path,
+    alt: 'Loopi’s course path: Python basics levels drawn as isometric blocks, with the first level unlocked.',
+  },
+];
+
+const screens = steps.map((s) => ({ src: s.src, alt: s.alt }));
+// What the mascot does beside the phone at each step.
+const poses = ['wave', 'read', 'point', 'lift', 'cheer', 'walk'];
+---
+
+<section id="loopi" class="loopi tone dusk-in" data-tone="loopi" style="--from: var(--paper)" aria-labelledby="loopi-title">
+  <div class="wrap">
+    <h2 id="loopi-title" class="visually-hidden">Loopi</h2>
+
+    <div class="trailer" data-trailer data-loop="rect" data-loop-radius="22" data-loop-pad="12" id="loop-trailer">
+      <video class="trailer__loop" muted loop playsinline preload="metadata" poster="/brand/loopi/video/loopi-hero-poster.jpg" aria-hidden="true" tabindex="-1">
+        <source src="/brand/loopi/video/loopi-hero-loop.webm" type="video/webm" />
+        <source src="/brand/loopi/video/loopi-hero-loop.mp4" type="video/mp4" />
+      </video>
+      <video class="trailer__main" controls muted playsinline preload="none" poster="/brand/loopi/video/loopi-film-poster.jpg" aria-label="Loopi trailer, 24 seconds">
+        <source src="/brand/loopi/video/loopi-film.mp4" type="video/mp4" />
+      </video>
+      <button class="trailer__play btn" type="button">Watch the trailer <span class="trailer__time">0:24</span></button>
+    </div>
+
+    <div class="loopi__intro grid">
+      <p class="loopi__kicker">Independent product. Coming to iOS and Android in January or February 2027.</p>
+      <p class="lede loopi__lede">
+        A coding course for your phone that makes you write real code. I design and build it on my own: the app, the
+        lessons, the challenge system and the mascot.
+      </p>
+      <Mascot class="loopi__mascot-m" media="mobile" poses={['wave']} />
+    </div>
+
+    <div class="loopi__story" data-steps data-scene>
+      <ol class="loopi__steps">
+        {
+          steps.map((s, i) => (
+            <li class="loopi__step" data-step>
+              <h3><span data-loop="underline" data-loop-media="mobile" data-loop-pad="8">{s.title}</span></h3>
+              <p>{s.text}</p>
+              <div class="loopi__inline-phone">
+                <Phone screens={[{ src: s.src, alt: s.alt }]} />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="loopi__stage">
+        <div class="loopi__sticky">
+          <Mascot class="loopi__mascot-d" at={0.02} media="desktop" poses={poses} />
+          <Phone screens={screens} id="loopi-phone" loop at={0.09} until={0.97} />
+        </div>
+      </div>
+    </div>
+
+    <div class="loopi__cta">
+      <a class="btn" href="/work/loopi/">Read the Loopi case study</a>
+      <a class="loopi__site text-link" href="https://learnloopi.com/" rel="noopener" target="_blank">
+        learnloopi.com<span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const story = document.querySelector<HTMLElement>('.loopi__story');
+  const phone = document.getElementById('loopi-phone');
+  story?.addEventListener('step', (e) => {
+    const idx = (e as CustomEvent<number>).detail;
+    phone?.querySelectorAll<HTMLElement>('.phone__img').forEach((img) => {
+      img.classList.toggle('is-active', Number(img.dataset.index) === idx);
+    });
+  });
+
+  // The trailer's cover is a silent 10-second loop that plays while it's on screen, unless the
+  // visitor prefers reduced motion. "Watch the trailer" swaps in the full trailer with controls.
+  const trailer = document.querySelector<HTMLElement>('[data-trailer]');
+  const cover = trailer?.querySelector<HTMLVideoElement>('.trailer__loop');
+  const full = trailer?.querySelector<HTMLVideoElement>('.trailer__main');
+  const watch = trailer?.querySelector<HTMLButtonElement>('.trailer__play');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (trailer && cover && full && watch) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !reduce.matches && !trailer.classList.contains('is-playing')) cover.play().catch(() => {});
+      else cover.pause();
+    }).observe(trailer);
+    watch.addEventListener('click', () => {
+      cover.pause();
+      trailer.classList.add('is-playing');
+      full.play().catch(() => {});
+      full.focus();
+    });
+  }
+</script>
+
+<style>
+  .loopi {
+    padding-bottom: clamp(5rem, 12vh, 9rem);
+  }
+
+  /* The trailer leads the chapter; the intro sits under it. */
+  .loopi__intro {
+    align-items: end;
+    row-gap: 1rem;
+    margin-top: clamp(1.75rem, 5vh, 3rem);
+  }
+
+  .loopi__kicker {
+    grid-column: 1 / span 4;
+    color: #c9c1ec;
+    align-self: start;
+  }
+
+  .loopi__lede {
+    grid-column: 5 / span 7;
+    color: #e6e1f6;
+    max-width: 40ch;
+  }
+
+  :global(.loopi__mascot-m) {
+    display: none;
+  }
+
+  /* Desktop guide: stands at the phone's lower-left corner, facing it. */
+  .loopi__sticky :global(.loopi__mascot-d) {
+    position: absolute;
+    bottom: -6px;
+    right: calc(50% + min(340px, 72vw) / 2 - 34px);
+    width: 210px;
+    z-index: 2;
+  }
+  .trailer {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin-top: clamp(1.5rem, 4vh, 2.5rem);
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--loopi-night);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  .trailer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .trailer__play {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1rem, 4%, 2rem);
+    translate: -50% 0;
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .trailer__time {
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Without JavaScript the trailer plays with its own controls; with it, the loop is the cover. */
+  :global(html:not(.js)) .trailer__loop,
+  :global(html:not(.js)) .trailer__play,
+  .trailer:not(.is-playing) .trailer__main,
+  .trailer.is-playing .trailer__loop,
+  .trailer.is-playing .trailer__play {
+    display: none;
+  }
+
+  :global(html:not(.js)) .trailer .trailer__main {
+    display: block;
+  }
+
+  @media (max-width: 599px) {
+    .trailer {
+      border-radius: 14px;
+    }
+    .trailer__play {
+      bottom: 0.6rem;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .trailer__time {
+      display: none;
+    }
+  }
+  .loopi__story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(3rem, 10vh, 6rem);
+  }
+
+  .loopi__steps {
+    list-style: none;
+    padding-block: 18vh 28vh;
+  }
+
+  .loopi__step {
+    min-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 30rem;
+    opacity: 0.6;
+    transition: opacity 0.45s var(--ease-out);
+  }
+
+  html:not(.js) .loopi__step,
+  .loopi__step[data-current] {
+    opacity: 1;
+  }
+
+  .loopi__step h3 {
+    font-size: var(--step-3);
+    color: #fff;
+  }
+
+  .loopi__step p {
+    margin-top: 1rem;
+    color: #d6d0ec;
+    font-size: 1.15rem;
+    max-width: 36ch;
+  }
+
+  .loopi__inline-phone {
+    display: none;
+  }
+
+  .loopi__sticky {
+    position: sticky;
+    top: calc(50vh - min(340px, 72vw) * 844 / 390 / 2);
+    display: flex;
+    justify-content: center;
+  }
+
+  .loopi__stage {
+    position: relative;
+  }
+
+  .loopi__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+  }
+
+  .loopi__site {
+    margin-left: 0.5rem;
+    color: #d6d0ec;
+  }
+
+  @media (max-height: 820px) and (min-width: 900px) {
+    .loopi__sticky :global(.phone) {
+      --w: min(300px, 38vh);
+    }
+    .loopi__sticky {
+      top: calc(50vh - min(300px, 38vh) * 844 / 390 / 2);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .loopi__kicker,
+    .loopi__lede {
+      grid-column: 1 / -1;
+    }
+    :global(.loopi__mascot-m) {
+      display: block;
+      grid-column: 1 / -1;
+      justify-self: end;
+      width: 110px;
+      margin-top: -0.5rem;
+    }
+    .loopi__story {
+      grid-template-columns: 1fr;
+    }
+    .loopi__stage {
+      display: none;
+    }
+    .loopi__steps {
+      padding-block: 0;
+      display: grid;
+      gap: 4.5rem;
+    }
+    .loopi__step {
+      min-height: 0;
+      opacity: 1;
+    }
+    .loopi__inline-phone {
+      display: block;
+      margin-top: 2rem;
+    }
+    .loopi__inline-phone :global(.phone) {
+      --w: min(300px, 74vw);
+    }
+  }
+</style>

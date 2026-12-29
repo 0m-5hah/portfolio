@@ -1,0 +1,422 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/case.css';
+import dashboard from '../../assets/eightscope/dashboard.png';
+import actions from '../../assets/eightscope/actions.png';
+import findings from '../../assets/eightscope/findings.png';
+
+const areas = ['Website', 'DNS', 'Email', 'TLS', 'Subdomains', 'Public services', 'Cloud storage', 'Registration'];
+// Positions on a vertical figure eight: x = sin(2a), y = -cos(a), sampled between the crossing points.
+const points = areas.map((name, k) => {
+  const a = Math.PI / 8 + (k * Math.PI) / 4;
+  const x = 50 + 50 * Math.sin(2 * a);
+  const y = 50 - 50 * Math.cos(a);
+  return { name, x: x.toFixed(2), y: y.toFixed(2), side: x >= 50 ? 'right' : 'left' };
+});
+
+const steps = [
+  { title: 'Verify the domain', text: 'The owner adds a DNS TXT record. Until it resolves, nothing is scanned.' },
+  { title: 'Discover assets', text: 'EightScope finds subdomains, identifies the technologies in use and lists every hostname, IP and service.' },
+  { title: 'Assess exposure', text: 'It runs non-destructive external checks at the depth the owner chose.' },
+  { title: 'Score the findings', text: 'The score starts at 100 and loses weighted points for each finding. The top recommendations are ranked by severity and confidence.' },
+  { title: 'Track changes', text: 'Each scan is compared with the last comparable one to show new findings, regressions and fixes.' },
+];
+
+const tiers = [
+  { name: 'Quick', modules: 7 },
+  { name: 'Standard', modules: 15 },
+  { name: 'Full', modules: 26 },
+];
+
+const eightPath = (() => {
+  let d = '';
+  for (let i = 0; i <= 180; i++) {
+    const a = (i / 180) * Math.PI * 2;
+    d += `${i ? 'L' : 'M'}${(50 + 50 * Math.sin(2 * a)).toFixed(2)} ${(50 - 50 * Math.cos(a)).toFixed(2)}`;
+  }
+  return d;
+})();
+---
+
+<Base
+  title="EightScope case study · Om Shah"
+  description="How Om Shah designed and built EightScope, an external attack-surface monitoring platform for small businesses: domain verification, 26 assessment modules, prioritised findings and change tracking."
+>
+  <div class="es-case" data-tone="paper">
+    <header class="case-hero wrap">
+      <a class="case-hero__back" href="/#eightscope">Back to the overview</a>
+      <h1 class="case-hero__title">EightScope</h1>
+      <div class="grid case-hero__grid">
+        <div class="case-hero__lede">
+          <p class="lede">
+            EightScope shows a business what the internet can already see about it: its website, DNS, email, certificates
+            and everything else publicly tied to its domain. It scans from the outside with non-destructive checks and
+            explains what to fix first.
+          </p>
+        </div>
+        <dl class="case-facts">
+          <div><dt>Role</dt><dd>Founder and lead developer</dd></div>
+          <div><dt>When</dt><dd>2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, FastAPI, PostgreSQL, Next.js, TypeScript</dd></div>
+          <div><dt>For</dt><dd>Australian small and medium businesses, and the MSPs that look after them</dd></div>
+          <div>
+            <dt>Links</dt>
+            <dd>
+              <a href="https://eightscope.au/" rel="noopener" target="_blank">eightscope.au<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span></a>
+              <br />
+              <a href="https://eightscope.au/sample" rel="noopener" target="_blank">Sample report<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span></a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <figure class="case-figure es-case__hero-shot">
+        <Image
+          src={dashboard}
+          alt="The EightScope dashboard for a demonstration domain: security score 85 out of 100 with grade A, a severity summary, external coverage across six areas, and open findings."
+          widths={[761, 1522]}
+          sizes="(max-width: 800px) 100vw, 761px"
+          loading="eager"
+        />
+        <figcaption>The dashboard, showing EightScope’s anonymised demonstration data.</figcaption>
+      </figure>
+    </header>
+
+    <section class="case-section lazy-render" aria-labelledby="e-problem">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-problem">The problem</h2></div>
+          <div class="case-section__body">
+            <p class="lede">
+              Attackers start with what’s public, so EightScope lets a business see it first.
+            </p>
+            <p>
+              Anyone can find a forgotten subdomain, a DMARC policy left on monitoring, a certificate about to expire or
+              a missing security header, without a password. The tools that find these problems are usually built for
+              security teams and spread across several products. I wanted one report a business owner or their IT provider could read
+              and act on.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="e-areas">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-areas">Eight areas</h2></div>
+          <div class="case-section__body areas">
+            <p>
+              EightScope checks eight external areas of a verified domain. Every check and finding belongs to one of
+              them.
+            </p>
+            <div class="eight" data-loop="eight" data-loop-pad="0" id="loop-case-eight">
+              <svg class="eight__static" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d={eightPath} vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <ul>
+                {
+                  points.map((p) => (
+                    <li class={`eight__pt eight__pt--${p.side}`} style={`left:${p.x}%;top:${p.y}%`}>
+                      <span>{p.name}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="e-how">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-how">How a scan works</h2></div>
+          <div class="case-section__body">
+            <ol class="steps">
+              {
+                steps.map((s, i) => (
+                  <li>
+                    <span class="steps__n">{i + 1}</span>
+                    <div>
+                      <h3>{s.title}</h3>
+                      <p>{s.text}</p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+            <div class="tiers" role="group" aria-label="Scan depths">
+              {
+                tiers.map((t) => (
+                  <div class="tiers__t" style={`--m:${t.modules}`}>
+                    <div class="tiers__bar" aria-hidden="true">
+                      {Array.from({ length: 26 }, (_, i) => (
+                        <span class:list={{ on: i < t.modules }} />
+                      ))}
+                    </div>
+                    <p>
+                      <strong>{t.name}</strong> {t.modules} modules
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+            <p class="meta">
+              A full scan runs all 26 modules, including typosquatting, CVE lookup and login-panel discovery.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="e-report">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-report">A report you can act on</h2></div>
+          <div class="case-section__body">
+            <p>
+              Findings are ranked by severity and confidence, so real risks sit above minor ones. Each finding shows the
+              affected asset, the evidence, why it matters and what to do about it. The score is broken down too: the
+              sample report starts at 100 and shows each deduction on the way down to 85.
+            </p>
+            <figure class="case-figure">
+              <Image
+                src={actions}
+                alt="EightScope sample report: an executive summary and three recommended actions, each with a severity, the affected host and a one-line fix."
+                widths={[800, 1300, 2174]}
+                sizes="(max-width: 900px) 100vw, 60vw"
+                loading="lazy"
+              />
+              <figcaption>Recommended actions in the public sample report.</figcaption>
+            </figure>
+            <figure class="case-figure">
+              <Image
+                src={findings}
+                alt="EightScope findings view: counts by severity, filters for host, severity, class and confidence, and a list of findings with severity labels."
+                widths={[800, 1300, 2174]}
+                sizes="(max-width: 900px) 100vw, 60vw"
+                loading="lazy"
+              />
+              <figcaption>Findings can be filtered by host, severity, class and confidence.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="e-role">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-role">What I built</h2></div>
+          <div class="case-section__body">
+            <div class="case-split">
+              <div>
+                <h3>My work</h3>
+                <ul class="bullets">
+                  <li>A scanner for domains, hostnames, public IPs and network services that refuses private and reserved targets.</li>
+                  <li>Automated checks across DNS, TLS, HTTP headers, exposed services, public files, technologies and possible CVEs.</li>
+                  <li>The findings model: severity, confidence, technical evidence and remediation guidance for every result.</li>
+                  <li>Scan-to-scan change tracking stored in PostgreSQL.</li>
+                  <li>The API in FastAPI and the web app in Next.js and TypeScript.</li>
+                </ul>
+              </div>
+              <div>
+                <h3>What the product offers</h3>
+                <ul class="bullets">
+                  <li>Quick, standard and full scan depths, with weekly or daily monitoring depending on the plan.</li>
+                  <li>A security score with a published methodology.</li>
+                  <li>Interactive reports and PDF downloads.</li>
+                  <li>Plans covering one to ten domains, for businesses and MSPs.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section lazy-render" aria-labelledby="e-decisions">
+      <div class="wrap">
+        <div class="grid">
+          <div class="case-section__head"><h2 id="e-decisions">Decisions and lessons</h2></div>
+          <div class="case-section__body">
+            <ul class="bullets">
+              <li><strong>Ownership before anything else.</strong> A scanner anyone can point anywhere is an attack tool. Verification through DNS and a hard block on private and reserved ranges keep it pointed at the customer’s own assets.</li>
+              <li><strong>External and non-destructive only.</strong> EightScope uses no agents and no credentials. That limits what it can see, so the report states that the grade covers the external assessment only.</li>
+              <li><strong>Unfinished checks are reported.</strong> A module that didn’t finish is marked “not assessed” instead of silently passing. The sample shows 25 of 26 modules completed.</li>
+              <li><strong>Confidence next to severity.</strong> An uncertain high finding shouldn’t outrank a certain medium one without the reader knowing.</li>
+              <li><strong>Summaries don’t change the score.</strong> The plain-language summaries only explain the findings. Scores and severity come from EightScope’s own rules, and the report says so.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="case-next wrap" aria-label="Next case study">
+      <a href="/work/loopi/">
+        <p>Next case study</p>
+        <strong>Loopi</strong>
+      </a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .es-case {
+    --marker: var(--es-orange);
+  }
+
+  /* The capture is 2x of a 761px-wide panel; never show it larger than that, so it stays sharp. */
+  .es-case__hero-shot {
+    margin-top: clamp(3rem, 8vh, 5rem);
+    max-width: 761px;
+  }
+
+  .es-case__hero-shot :global(img),
+  .es-case .case-figure :global(img) {
+    border: 1px solid var(--rule);
+    box-shadow: 0 40px 80px -50px rgb(23 26 46 / 0.4);
+  }
+
+  .es-case .case-section__body > p,
+  .es-case .bullets {
+    color: #343a4c;
+  }
+
+  /* Figure eight with the eight areas */
+  .eight {
+    position: relative;
+    width: min(300px, 60vw);
+    aspect-ratio: 0.62;
+    margin: 2rem auto 1rem;
+  }
+
+  .eight__static {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .eight__static path {
+    fill: none;
+    stroke: var(--pen);
+    stroke-width: 2.6;
+  }
+
+  html.js .eight__static {
+    display: none;
+  }
+
+  .eight ul {
+    list-style: none;
+  }
+
+  .eight__pt {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .eight__pt::before {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    left: -6px;
+    top: -6px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+  }
+
+  .eight__pt span {
+    position: absolute;
+    top: -0.75em;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .eight__pt--right span {
+    left: 1.1rem;
+  }
+
+  .eight__pt--left span {
+    right: 1.1rem;
+  }
+
+  .steps {
+    list-style: none;
+    display: grid;
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .steps__n {
+    font: 650 1.6rem/1 var(--font-display);
+    color: var(--pen);
+  }
+
+  .steps h3 {
+    font-size: 1.25rem;
+  }
+
+  .steps p {
+    margin-top: 0.3rem;
+    color: #343a4c;
+    max-width: 58ch;
+  }
+
+  .tiers {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .tiers__bar {
+    display: grid;
+    grid-template-columns: repeat(26, 1fr);
+    gap: 3px;
+  }
+
+  .tiers__bar span {
+    height: 18px;
+    border-radius: 3px;
+    background: var(--paper-deep);
+  }
+
+  .tiers__bar span.on {
+    background: var(--ink);
+  }
+
+  .tiers p {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 520px) {
+    .eight {
+      width: 34vw;
+    }
+    .eight__pt span {
+      font-size: 0.8rem;
+      white-space: normal;
+      width: 28vw;
+      line-height: 1.15;
+    }
+    .eight__pt--left span {
+      text-align: right;
+    }
+  }
+</style>

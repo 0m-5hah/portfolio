@@ -1,0 +1,668 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import SmsDemo from './SmsDemo.astro';
+import dns from '../../data/dns-lab.json';
+import { labProjects, dnsLab } from '../../data/site';
+import sentinel from '../../assets/work/sentinel.png';
+import mitmproxy from '../../assets/work/mitmproxy.png';
+import wellness from '../../assets/work/wellness-pulse.png';
+
+const images = { sentinel, mitmproxy, 'wellness-pulse': wellness } as const;
+
+// Chart geometry (SVG user units)
+const W = 1000;
+const H = 420;
+const L = 56;
+const R = 980;
+const T = 24;
+const B = 372;
+const tMax = 75;
+const hMax = 5;
+const x = (t: number) => L + (t / tMax) * (R - L);
+const y = (h: number) => B - (Math.max(0, h) / hMax) * (B - T);
+const threshold = 3.5;
+const thresholdY = y(threshold) / H;
+const s = dns.summary;
+const burst = (s.burstEnd - s.burstStart).toFixed(1);
+---
+
+<section id="lab" class="lab tone dusk-in" data-tone="night" style="--from: var(--paper)" aria-labelledby="lab-title">
+  <div class="wrap lab__head grid">
+    <div class="lab__title-col">
+      <p class="lab__kicker">Security work, in isolated labs</p>
+      <h2 id="lab-title" class="chapter-title"><span data-loop="underline" data-loop-pad="12">In the lab</span></h2>
+    </div>
+    <p class="lede lab__intro">
+      Uni covered the theory. I built these projects to see it work in practice: a vulnerability scanner, a DNS
+      tunnelling detection lab, a spam classifier you can try, and two demos of how attackers abuse trust.
+    </p>
+  </div>
+
+  <!-- DNS tunnelling: replay of the real capture -->
+  <div class="dns-scene" data-scene>
+    <div class="dns-scene__sticky">
+      <div class="wrap dns grid">
+        <div class="dns__copy">
+          <h3>{dnsLab.title}</h3>
+          <p class="dns__lead">{dnsLab.topology}</p>
+          <p class="dns__count" aria-hidden="true">
+            <span class="dns__clock">0.0</span> s into the capture
+          </p>
+          <ul class="dns__facts">
+            <li><strong>{s.tunnel}</strong> tunnel queries in <strong>{burst} s</strong>, about {s.meanGapMs} ms apart</li>
+            <li>Mean entropy <strong>{s.tunnelMeanEntropy}</strong> bits per character, against {s.normalMeanEntropy} for normal lookups</li>
+            <li>45-character random labels that never repeat</li>
+          </ul>
+        </div>
+
+        <figure class="dns__chart">
+          <div class="dns__plot">
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="dns-chart-title dns-chart-desc">
+              <title id="dns-chart-title">DNS queries from the lab capture, plotted by time and entropy</title>
+              <desc id="dns-chart-desc">
+                {`${s.normal} normal lookups sit between 0 and about 3 bits per character, spread across the capture. ${s.tunnel} tunnel queries arrive in a tight burst between ${s.burstStart.toFixed(1)} and ${s.burstEnd.toFixed(1)} seconds, almost all above 4 bits per character. A threshold line is drawn at ${threshold}.`}
+              </desc>
+              {[0, 1, 2, 3, 4, 5].map((h) => (
+                <g class="dns__grid">
+                  <line x1={L} x2={R} y1={y(h)} y2={y(h)} />
+                  <text x={L - 14} y={y(h) + 5} text-anchor="end">{h}</text>
+                </g>
+              ))}
+              {[0, 15, 30, 45, 60, 75].map((t) => (
+                <text class="dns__axis" x={x(t)} y={H - 8} text-anchor="middle">{t}s</text>
+              ))}
+              {dns.points.map((p) => (
+                <circle
+                  class={`dns__pt dns__pt--${p.kind}`}
+                  cx={x(p.t).toFixed(1)}
+                  cy={y(p.h).toFixed(1)}
+                  r={p.kind === 'tunnel' ? 7 : 6}
+                  data-t={p.t}
+                />
+              ))}
+            </svg>
+            <div
+              class="dns__scan"
+              aria-hidden="true"
+              style={`left:${((L / W) * 100).toFixed(2)}%; width:${(((R - L) / W) * 100).toFixed(2)}%; top:${((T / H) * 100).toFixed(2)}%; height:${(((B - T) / H) * 100).toFixed(2)}%`}
+            ></div>
+            <div class="dns__threshold" style={`top:${(thresholdY * 100).toFixed(2)}%; left:${(L / W) * 100}%; right:${((W - R) / W) * 100}%`}>
+              <span data-loop="line" data-loop-y="0" data-loop-at="0.08" data-loop-until="1" id="loop-dns"></span>
+              <em>Entropy threshold, {threshold}</em>
+            </div>
+          </div>
+          <figcaption>
+            <span class="key key--normal">Normal lookup</span>
+            <span class="key key--tunnel">Tunnel chunk</span>
+            <span class="key key--end">End marker</span>
+            <span class="dns__ylabel">Shannon entropy of the first label, bits per character</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap dns-after grid">
+    <div class="dns-after__col">
+      <h4>What I did</h4>
+      <ul>{dnsLab.did.map((d) => <li>{d}</li>)}</ul>
+    </div>
+    <div class="dns-after__col">
+      <h4>What it taught me</h4>
+      <p>{dnsLab.learned}</p>
+      <p class="meta">MITRE ATT&CK {dnsLab.mitre}: exfiltration over an unencrypted non-C2 protocol. Lab traffic only.</p>
+    </div>
+  </div>
+
+  <!-- Other lab projects -->
+  <div class="wrap projects lazy-render">
+    <h3 class="projects__title"><span data-loop="underline" data-loop-pad="10">More from the lab</span></h3>
+    <ul class="projects__list">
+      {
+        labProjects.map((p) => (
+          <li>
+            <details class="proj" id={p.id}>
+              <summary>
+                <h4 class="proj__name">{p.title}</h4>
+                <span class="proj__line">{p.oneLine}</span>
+                <span class="proj__meta">
+                  {p.kind}
+                  {p.year && `, ${p.year}`}
+                </span>
+                <span class="proj__toggle" aria-hidden="true" />
+              </summary>
+              <div class="proj__body">
+                <div class="proj__text">
+                  <div class="proj__block">
+                    <h5>The problem</h5>
+                    <p>{p.problem}</p>
+                  </div>
+                  <div class="proj__block">
+                    <h5>What I did</h5>
+                    <ul>
+                      {p.did.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="proj__block">
+                    <h5>Decisions</h5>
+                    <ul>
+                      {p.decisions.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="proj__block">
+                    <h5>What I learned</h5>
+                    <ul>
+                      {p.learned.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p class="proj__stack">{p.stack.join(', ')}</p>
+                  {p.links.length > 0 && (
+                    <p class="proj__links">
+                      {p.links.map((l) => (
+                        <a class="text-link" href={l.href} rel="noopener" target="_blank">
+                          {l.label}
+                          <Icon name="external" />
+                          <span class="visually-hidden">(opens in a new tab)</span>
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                </div>
+                <div class="proj__media">
+                  {p.id === 'sms' && <SmsDemo />}
+                  {p.image && (
+                    <Image
+                      src={images[p.image]}
+                      alt={p.imageAlt || ''}
+                      widths={[480, 900]}
+                      sizes="(max-width: 900px) 100vw, 45vw"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+              </div>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Links like /#sentinel open the matching project row.
+  const openFromHash = () => {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+
+  const scene = document.querySelector<HTMLElement>('.dns-scene');
+  const pts = Array.from(scene?.querySelectorAll<SVGCircleElement>('.dns__pt') || []);
+  const cursor = scene?.querySelector<HTMLElement>('.dns__scan');
+  const clock = scene?.querySelector<HTMLElement>('.dns__clock');
+  const L = 56,
+    R = 980,
+    tMax = 75;
+  pts.sort((a, b) => Number(a.dataset.t) - Number(b.dataset.t));
+  const times = pts.map((c) => Number(c.dataset.t));
+  const count = (t: number) => {
+    let n = 0;
+    while (n < times.length && times[n] <= t) n++;
+    return n;
+  };
+  let lastShown = 0;
+  scene?.addEventListener('scene', (e) => {
+    const p = (e as CustomEvent<number>).detail;
+    // Linger on the burst: map scroll so 14–22 s takes up the middle of the scene.
+    let t: number;
+    if (p < 0.25) t = (p / 0.25) * 14;
+    else if (p < 0.75) t = 14 + ((p - 0.25) / 0.5) * 8;
+    else t = 22 + ((p - 0.75) / 0.25) * (tMax - 22);
+    if (p >= 0.999) t = tMax;
+    if (!scene.dataset.started) scene.dataset.started = 'true';
+    // Points are in time order, so only the ones between the old and new time change.
+    const shown = count(t);
+    if (shown !== lastShown) {
+      const [from, to] = shown > lastShown ? [lastShown, shown] : [shown, lastShown];
+      for (let k = from; k < to; k++) pts[k].classList.toggle('is-on', k < shown);
+      lastShown = shown;
+    }
+    // The cursor is an HTML layer moved with a transform, so the chart itself never repaints for it.
+    if (cursor) cursor.style.transform = `translateX(${((t / tMax) * 100).toFixed(2)}%)`;
+    const label = t.toFixed(1);
+    if (clock && clock.textContent !== label) clock.textContent = label;
+  });
+</script>
+
+<style>
+  .lab {
+    padding-bottom: clamp(5rem, 12vh, 8rem);
+  }
+
+  .lab__head {
+    align-items: end;
+    row-gap: 1.5rem;
+    padding-top: clamp(2rem, 6vh, 4rem);
+  }
+
+  .lab__title-col {
+    grid-column: 1 / span 7;
+  }
+
+  .lab__kicker {
+    color: var(--night-dim);
+    margin-bottom: 0.75rem;
+  }
+
+  .lab__intro {
+    grid-column: 8 / span 5;
+    color: #cfd2e4;
+  }
+
+  /* ---------- DNS scene ---------- */
+  .dns-scene {
+    height: 260vh;
+  }
+
+  .dns-scene__sticky {
+    /* Keep repaints inside the pinned stage. */
+    contain: layout paint;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+
+  .dns {
+    align-items: center;
+    row-gap: 1.5rem;
+  }
+
+  .dns__copy {
+    grid-column: 1 / span 4;
+  }
+
+  .dns__copy h3 {
+    font-size: var(--step-3);
+  }
+
+  .dns__lead {
+    margin-top: 1rem;
+    color: #cfd2e4;
+  }
+
+  .dns__count {
+    margin-top: 1.5rem;
+    color: var(--night-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dns__clock {
+    font: 650 var(--step-3) / 1 var(--font-display);
+    color: #fff;
+    display: inline-block;
+    min-width: 3.2ch;
+  }
+
+  .dns__facts {
+    list-style: none;
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.6rem;
+    color: #cfd2e4;
+  }
+
+  .dns__facts li {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--night-rule);
+  }
+
+  .dns__facts strong {
+    color: #fff;
+  }
+
+  .dns__chart {
+    grid-column: 5 / span 8;
+    margin: 0;
+  }
+
+  .dns__plot {
+    position: relative;
+  }
+
+  .dns__plot svg {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .dns__grid line {
+    stroke: var(--night-rule);
+    stroke-width: 1;
+  }
+
+  .dns__grid text,
+  .dns__axis {
+    fill: var(--night-dim);
+    font: 15px var(--font-body);
+  }
+
+  .dns__scan {
+    position: absolute;
+    pointer-events: none;
+    border-left: 1px dashed rgb(255 255 255 / 0.35);
+    will-change: transform;
+  }
+
+  html:not(.js) .dns__scan {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dns__scan {
+      display: none;
+    }
+  }
+
+  .dns__pt {
+    transition:
+      opacity 0.3s,
+      r 0.3s;
+  }
+
+  .dns__pt--normal {
+    fill: #5fd3a5;
+  }
+
+  .dns__pt--tunnel {
+    fill: #ff7d8f;
+  }
+
+  .dns__pt--end {
+    fill: #f5c451;
+  }
+
+  .dns-scene[data-started] .dns__pt {
+    opacity: 0;
+  }
+
+  .dns-scene[data-started] .dns__pt.is-on {
+    opacity: 0.92;
+  }
+
+  .dns__threshold {
+    position: absolute;
+    height: 0;
+  }
+
+  .dns__threshold span {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: 1px;
+  }
+
+  .dns__threshold em {
+    position: absolute;
+    right: 0;
+    bottom: 0.4rem;
+    font-style: normal;
+    font-size: 0.85rem;
+    color: #c9cffc;
+  }
+
+  html:not(.js) .dns__threshold {
+    border-top: 2px solid #8c9bff;
+  }
+
+  .dns__chart figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--night-dim);
+  }
+
+  .key::before {
+    content: '';
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+  }
+
+  .key--normal::before {
+    background: #5fd3a5;
+  }
+
+  .key--tunnel::before {
+    background: #ff7d8f;
+  }
+
+  .key--end::before {
+    background: #f5c451;
+  }
+
+  .dns__ylabel {
+    flex-basis: 100%;
+  }
+
+  .dns-after {
+    row-gap: 2rem;
+    padding-block: 2rem 5rem;
+  }
+
+  .dns-after__col {
+    grid-column: span 6;
+  }
+
+  .dns-after h4,
+  .proj__block h5 {
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .dns-after ul,
+  .proj__block ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .dns-after p + p {
+    margin-top: 0.75rem;
+  }
+
+  .dns-after li::marker,
+  .proj li::marker {
+    color: #8c9bff;
+  }
+
+  /* ---------- project rows ---------- */
+  .projects__title {
+    font-size: var(--step-3);
+    margin-bottom: 1.5rem;
+  }
+
+  .projects__list {
+    list-style: none;
+    border-top: 1.5px solid var(--night-text);
+  }
+
+  .proj {
+    border-bottom: 1px solid var(--night-rule);
+  }
+
+  .proj summary {
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 2.4fr) 2.5rem;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    padding: 1.4rem 0;
+    cursor: pointer;
+  }
+
+  .proj summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .proj summary:hover .proj__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  .proj__name {
+    margin: 0;
+    font: 650 var(--step-1) / 1.15 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .proj__line {
+    color: #cfd2e4;
+  }
+
+  .proj__meta {
+    font-size: var(--step--1);
+    color: var(--night-dim);
+  }
+
+  .proj__toggle {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid var(--night-rule);
+    justify-self: end;
+    align-self: center;
+  }
+
+  .proj__toggle::before,
+  .proj__toggle::after {
+    content: '';
+    position: absolute;
+    inset: 50% 28%;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .proj__toggle::after {
+    transform: rotate(90deg);
+  }
+
+  .proj[open] .proj__toggle::after {
+    transform: rotate(0deg);
+  }
+
+  .proj__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    padding: 0.5rem 0 2.5rem;
+  }
+
+  .proj[open] .proj__body {
+    animation: open 0.45s var(--ease-out);
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .proj__text {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    color: #d8dbea;
+  }
+
+  .proj__stack {
+    font-size: var(--step--1);
+    color: var(--night-dim);
+  }
+
+  .proj__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .proj__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #fff;
+  }
+
+  .proj__links :global(svg) {
+    width: 1rem;
+  }
+
+  .proj__media {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .proj__media :global(img) {
+    border-radius: 12px;
+    border: 1px solid var(--night-rule);
+    width: 100%;
+  }
+
+  @media (max-width: 899px) {
+    .lab__title-col,
+    .lab__intro,
+    .dns__copy,
+    .dns__chart,
+    .dns-after__col {
+      grid-column: 1 / -1;
+    }
+    .dns-scene {
+      height: 230vh;
+    }
+    .dns__copy h3 {
+      font-size: var(--step-2);
+    }
+    .dns__facts {
+      display: none;
+    }
+    .dns__count {
+      margin-top: 0.75rem;
+    }
+    .proj summary {
+      grid-template-columns: 1fr 2.5rem;
+    }
+    .proj__line {
+      grid-column: 1;
+    }
+    .proj__meta {
+      grid-column: 1;
+    }
+    .proj__toggle {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .proj__body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

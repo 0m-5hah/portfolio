@@ -1,0 +1,719 @@
+---
+import Icon from '../Icon.astro';
+
+/* All values come from EightScope's public, synthetic sample report (eightscope.au/sample). */
+const areas = ['Website', 'DNS', 'Email', 'TLS', 'Subdomains', 'Public services', 'Cloud storage', 'Registration'];
+const hosts = ['www', 'app', 'api', 'blog', 'careers', 'community', 'elements'];
+const findings = [
+  { title: 'Clickjacking protection missing', host: 'app.sample-company.example', sev: 'Medium' },
+  { title: 'Content Security Policy missing', host: 'elements.sample-company.example', sev: 'Medium' },
+  { title: 'Cookie scoped too broadly', host: 'sample-company.example', sev: 'Medium' },
+  { title: 'CAA record missing', host: 'sample-company.example', sev: 'Low' },
+];
+const phases = [
+  {
+    title: 'Prove you own it',
+    text: 'Nothing is scanned until the owner adds a DNS TXT record. Private and reserved addresses are refused outright.',
+  },
+  {
+    title: 'Find what’s public',
+    text: 'It finds subdomains, hosts and services across eight areas, from the website to email and domain registration.',
+  },
+  {
+    title: 'Check it safely',
+    text: 'Up to 26 non-destructive modules check DNS, email authentication, TLS, security headers, exposed services, public files and possible CVEs.',
+  },
+  {
+    title: 'Say what to fix first',
+    text: 'Each finding comes with a severity, a confidence level, evidence and a recommended fix. The score shows where every point was lost.',
+  },
+];
+---
+
+<section
+  id="eightscope"
+  class="es tone dusk-in"
+  data-tone="paper"
+  style="--from: var(--loopi-night)"
+  aria-labelledby="es-title"
+>
+  <div class="wrap es__head grid">
+    <div class="es__title-col">
+      <p class="es__kicker">2026, founder and lead developer</p>
+      <h2 id="es-title" class="chapter-title es__title"><span data-loop="underline" data-loop-pad="12">EightScope</span></h2>
+    </div>
+    <div class="es__intro">
+      <p class="lede">
+        EightScope shows a small business what the internet can see of it. It scans a verified domain from the
+        outside and explains what it finds in plain language.
+      </p>
+      <p class="meta es__status">
+        Built with Python, FastAPI, PostgreSQL, Next.js and TypeScript. It has a public pre-launch site with pricing, a
+        waitlist and a sample report.
+      </p>
+    </div>
+  </div>
+
+  <div class="es-scene" data-scene>
+    <div class="es-scene__sticky">
+      <div class="wrap es-scene__grid">
+        <ol class="es-phases" aria-label="How a scan works">
+          {
+            phases.map((p, i) => (
+              <li class="es-phase" data-phase={i}>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="es-board" aria-hidden="true">
+          <div class="es-board__domain">
+            <span class="es-board__dot"></span>
+            sample-company.example
+            <span class="es-board__verified"><Icon name="check" />Verified</span>
+          </div>
+
+          <div class="es-board__verify">
+            <p class="es-board__vtitle">Ownership check</p>
+            <div class="es-board__txt" data-loop="scribble" data-loop-at="0.03" data-loop-until="0.15" data-loop-pad="8">
+              <span class="es-board__rtype">TXT</span>
+              <code>sample-company.example</code>
+              <span class="es-board__vstate"><span class="es-board__pulse"></span>Checking for the record</span>
+            </div>
+            <p class="es-board__vtitle">Target safety</p>
+            <ul class="es-board__targets">
+              <li><code>10.0.0.0/8</code><span class="no">Private, refused</span></li>
+              <li><code>192.168.0.0/16</code><span class="no">Private, refused</span></li>
+              <li><code>127.0.0.0/8</code><span class="no">Loopback, refused</span></li>
+              <li><code>sample-company.example</code><span class="yes">Public, in scope once verified</span></li>
+            </ul>
+          </div>
+
+          <ul class="es-board__areas" data-loop="rect" data-loop-radius="14" data-loop-at="0.26" data-loop-until="0.41" data-loop-pad="10">
+            {areas.map((a, i) => <li style={`--i:${i}`}>{a}</li>)}
+          </ul>
+
+          <ul class="es-board__hosts">
+            {hosts.map((h, i) => <li style={`--i:${i}`}>{h}.sample-company.example</li>)}
+            <li class="es-board__more" style="--i:7">and 6 more, 13 in all</li>
+          </ul>
+
+          <ul class="es-board__findings" data-loop="rect" data-loop-radius="10" data-loop-pad="10" data-loop-at="0.51" data-loop-until="0.66">
+            {
+              findings.map((f, i) => (
+                <li style={`--i:${i}`}>
+                  <span class:list={['sev', `sev--${f.sev.toLowerCase()}`]}>{f.sev}</span>
+                  <span class="es-board__ftitle">{f.title}</span>
+                  <span class="es-board__fhost">{f.host}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="es-board__score">
+            <div class="es-board__ring">
+              <p class="es-board__num">
+                <span class="es-board__eight" data-loop="glyph8" data-loop-at="0.78" data-loop-until="1" id="loop-eightscope">8</span><span class="es-board__five">5</span>
+              </p>
+              <span class="es-board__of">out of 100, grade A</span>
+            </div>
+            <dl class="es-board__tally">
+              <div><dt>Open findings</dt><dd>12</dd></div>
+              <div><dt>Checks passed</dt><dd>51</dd></div>
+              <div><dt>Modules run</dt><dd>25 of 26</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <p class="wrap es-scene__note meta">Values from EightScope’s public sample report, which uses synthetic data.</p>
+    </div>
+  </div>
+
+  <div class="wrap es__after">
+    <div class="es__links">
+      <a class="btn" href="/work/eightscope/">Read the EightScope case study</a>
+      <a class="btn btn--ghost" href="https://eightscope.au/sample" rel="noopener" target="_blank">
+        Open the sample report<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('.es-scene');
+  scene?.addEventListener('scene', (e) => {
+    const p = (e as CustomEvent<number>).detail;
+    const phase = p < 0.2 ? 0 : p < 0.45 ? 1 : p < 0.7 ? 2 : 3;
+    if (scene.dataset.phase !== String(phase)) scene.dataset.phase = String(phase);
+  });
+</script>
+
+<style>
+  .es {
+    --es-ink: var(--ink);
+  }
+
+  .es__head {
+    align-items: end;
+    row-gap: 1.5rem;
+    padding-top: clamp(2rem, 6vh, 4rem);
+  }
+
+  .es__title-col {
+    grid-column: 1 / -1;
+  }
+
+  .es__kicker {
+    color: var(--graphite);
+    margin-bottom: 0.75rem;
+  }
+
+  .es__title {
+    font-size: clamp(2.75rem, 16vw, 11rem);
+    letter-spacing: -0.05em;
+  }
+
+  .es__intro {
+    grid-column: 7 / span 6;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .es__status {
+    max-width: 44ch;
+  }
+
+  /* ---------- scan scene ---------- */
+  .es-scene {
+    height: 340vh;
+    margin-top: clamp(2rem, 6vh, 4rem);
+  }
+
+  .es-scene__sticky {
+    /* Keep repaints inside the pinned stage. */
+    contain: layout paint;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .es-scene__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .es-scene__note {
+    margin-top: 1.5rem;
+  }
+
+  .es-phases {
+    list-style: none;
+    display: grid;
+  }
+
+  .es-phase {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+
+  .es-phase h3 {
+    font-size: var(--step-3);
+  }
+
+  .es-phase p {
+    margin-top: 1rem;
+    max-width: 34ch;
+    color: var(--graphite);
+    font-size: 1.15rem;
+  }
+
+  .es-scene:not([data-phase]) .es-phase[data-phase='0'],
+  .es-scene[data-phase='0'] .es-phase[data-phase='0'],
+  .es-scene[data-phase='1'] .es-phase[data-phase='1'],
+  .es-scene[data-phase='2'] .es-phase[data-phase='2'],
+  .es-scene[data-phase='3'] .es-phase[data-phase='3'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The board: a quiet, typeset version of a scan, not a screenshot */
+  .es-board {
+    --pad: clamp(1.25rem, 3vw, 2.25rem);
+    min-width: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'domain domain'
+      'areas hosts'
+      'findings score';
+    gap: 1.25rem 2rem;
+    padding: var(--pad);
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid var(--rule);
+    box-shadow: 0 40px 80px -50px rgb(23 26 46 / 0.35);
+    font-size: 0.92rem;
+  }
+
+  .es-board__domain {
+    grid-area: domain;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    font: 600 1.2rem var(--font-code);
+    letter-spacing: -0.02em;
+  }
+
+  .es-board__dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--es-orange);
+  }
+
+  .es-board__verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.4rem;
+    border-radius: 999px;
+    background: #e5f6ec;
+    color: #19733f;
+    font: 600 0.8rem var(--font-body);
+    opacity: 0;
+    transform: scale(0.9);
+    transition:
+      opacity 0.4s,
+      transform 0.4s var(--ease-out);
+  }
+
+  /* Phase 0: the ownership and target-safety checks that run before any scan */
+  .es-board__verify {
+    position: absolute;
+    top: calc(var(--pad) + 2.6rem);
+    left: var(--pad);
+    /* Stay in the left column so the drawn 8 on the right has room. */
+    right: calc(50% + 1rem);
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+
+  .es-scene[data-phase='0'] .es-board__verify {
+    opacity: 1;
+    transform: none;
+  }
+
+  .es-board__vtitle {
+    font-weight: 650;
+    margin-top: 0.4rem;
+  }
+
+  .es-board__txt,
+  .es-board__targets li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    background: #f6f6f3;
+  }
+
+  .es-board__targets {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .es-board__verify code {
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .es-board__rtype {
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .es-board__vstate,
+  .es-board__targets span {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .es-board__vstate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #8a4b00;
+  }
+
+  .es-board__pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--es-orange);
+  }
+
+  /* Only pulse while it can be seen, so the page is idle the rest of the time. */
+  .es-scene[data-phase='0'] .es-board__pulse {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .es-board__targets .no {
+    color: #a3243b;
+  }
+
+  .es-board__targets .yes {
+    color: #19733f;
+  }
+
+  html:not(.js) .es-board__verify {
+    display: none;
+  }
+
+  .es-board__verified :global(svg) {
+    width: 0.95rem;
+  }
+
+  .es-board ul {
+    list-style: none;
+  }
+
+  .es-board__areas {
+    grid-area: areas;
+    align-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .es-board__areas li {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    color: var(--graphite);
+  }
+
+  .es-board__hosts {
+    grid-area: hosts;
+    font: 0.82rem/1.75 var(--font-code);
+    color: var(--graphite);
+  }
+
+  .es-board__more {
+    font-family: var(--font-body);
+  }
+
+  .es-board__findings {
+    grid-area: findings;
+    min-width: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .es-board__findings li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.1rem 0.6rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: #f6f6f3;
+  }
+
+  .sev {
+    grid-row: span 2;
+    align-self: start;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .sev--medium {
+    background: #fff1d6;
+    color: #8a4b00;
+  }
+
+  .sev--low {
+    background: #e3eefe;
+    color: #1d4f9c;
+  }
+
+  .es-board__ftitle {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .es-board__fhost {
+    overflow-wrap: anywhere;
+    font: 0.76rem var(--font-code);
+    color: var(--graphite);
+  }
+
+  .es-board__score {
+    grid-area: score;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+  }
+
+  .es-board__ring {
+    display: grid;
+    justify-items: center;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .es-board__num {
+    font: 600 clamp(4rem, 2rem + 5vw, 6.5rem) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  /* A real "8", made invisible, so the drawn one matches the "5" exactly. */
+  .es-board__eight {
+    color: transparent;
+  }
+
+  .es-board__five,
+  .es-board__of {
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  .es-scene[data-phase]:not([data-phase='3']) .es-board__five,
+  .es-scene[data-phase]:not([data-phase='3']) .es-board__of {
+    opacity: 0;
+  }
+
+  /* Without JavaScript there's no line, so show the real digit. */
+  html:not(.js) .es-board__eight {
+    color: inherit;
+  }
+
+  .es-board__of {
+    color: var(--graphite);
+  }
+
+  .es-board__tally {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    text-align: center;
+  }
+
+  .es-board__tally dt {
+    font-size: 0.75rem;
+    color: var(--graphite);
+  }
+
+  .es-board__tally dd {
+    margin: 0;
+    font: 650 1.1rem var(--font-display);
+  }
+
+  /* Reveal by phase. Without JS (no data-phase) everything is visible. */
+  .es-scene[data-phase] .es-board__areas li,
+  .es-scene[data-phase] .es-board__hosts li,
+  .es-scene[data-phase] .es-board__findings li,
+  .es-scene[data-phase] .es-board__tally {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.4s var(--ease-out) calc(var(--i, 0) * 45ms),
+      transform 0.5s var(--ease-out) calc(var(--i, 0) * 45ms);
+  }
+
+  .es-scene[data-phase] .es-board__verified {
+    opacity: 0;
+  }
+
+  html:not(.js) .es-board__verified,
+  .es-scene[data-phase] .es-board__verified {
+    opacity: 1;
+    transform: none;
+  }
+
+  .es-scene[data-phase='0'] .es-board__verified {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  .es-scene[data-phase='1'] .es-board__areas li,
+  .es-scene[data-phase='1'] .es-board__hosts li,
+  .es-scene[data-phase='2'] .es-board__areas li,
+  .es-scene[data-phase='2'] .es-board__hosts li,
+  .es-scene[data-phase='2'] .es-board__findings li,
+  .es-scene[data-phase='3'] .es-board__areas li,
+  .es-scene[data-phase='3'] .es-board__hosts li,
+  .es-scene[data-phase='3'] .es-board__findings li,
+  .es-scene[data-phase='3'] .es-board__tally {
+    opacity: 1;
+    transform: none;
+  }
+
+  .es-scene[data-phase='0'] .es-board__areas li,
+  .es-scene[data-phase='0'] .es-board__hosts li {
+    opacity: 0.0;
+  }
+
+  html:not(.js) .es-board__verified {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- after ---------- */
+  .es__after {
+    display: grid;
+    gap: 2rem;
+    padding-bottom: clamp(5rem, 12vh, 8rem);
+  }
+
+  .es__shot {
+    margin: 0;
+  }
+
+  .es__shot :global(img) {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    box-shadow: 0 40px 80px -50px rgb(23 26 46 / 0.4);
+  }
+
+  .es__shot figcaption {
+    margin-top: 0.75rem;
+  }
+
+  .es__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 899px) {
+    .es__title-col,
+    .es__intro {
+      grid-column: 1 / -1;
+    }
+    .es-scene {
+      height: 300vh;
+    }
+    .es-scene__grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .es-phases {
+      min-height: 9.5rem;
+    }
+    .es-phase h3 {
+      font-size: var(--step-2);
+    }
+    .es-phase p {
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+    .es-board {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'domain'
+        'areas'
+        'findings'
+        'score';
+      font-size: 0.82rem;
+      gap: 0.9rem 1rem;
+      --pad: 1rem;
+    }
+    .es-board__hosts {
+      display: none;
+    }
+    .es-board__verify {
+      right: var(--pad);
+      gap: 0.4rem;
+    }
+    .es-board__targets li:nth-child(2),
+    .es-board__targets li:nth-child(3) {
+      display: none;
+    }
+    .es-board__txt,
+    .es-board__targets li {
+      padding: 0.45rem 0.6rem;
+    }
+    .es-board__findings li:nth-child(n + 3) {
+      display: none;
+    }
+    .es-board__domain {
+      font-size: 0.95rem;
+    }
+    .es-board__score {
+      grid-template-columns: auto 1fr;
+      justify-items: start;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .es-board__tally {
+      flex-direction: column;
+      gap: 0.3rem;
+      text-align: left;
+    }
+    .es-board__tally div {
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    .es-board__num {
+      font-size: 3.5rem;
+    }
+  }
+
+  @media (max-width: 899px) and (max-height: 700px) {
+    .es-phase p {
+      font-size: 0.92rem;
+    }
+  }
+
+  /* Reduced motion: list every phase instead of swapping them. */
+  @media (prefers-reduced-motion: reduce) {
+    .es-phases {
+      gap: 1.75rem;
+      min-height: 0;
+    }
+    .es-scene .es-phase {
+      grid-area: auto;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>

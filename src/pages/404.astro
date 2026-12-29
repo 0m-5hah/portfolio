@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · Om Shah" noindex>
+  <section class="nf wrap" data-tone="paper">
+    <h1><span data-loop="scribble" data-loop-pad="20" id="loop-404">404</span></h1>
+    <p class="lede">There’s nothing at this address. It may have moved when the site was rebuilt.</p>
+    <p><a class="btn" href="/">Go to the homepage</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 80vh;
+    display: grid;
+    align-content: center;
+    gap: 2rem;
+    padding-top: 7rem;
+  }
+
+  .nf h1 {
+    font-size: clamp(6rem, 20vw, 14rem);
+    letter-spacing: -0.05em;
+    margin-left: 2rem;
+  }
+
+  .nf h1 span {
+    display: inline-block;
+  }
+</style>

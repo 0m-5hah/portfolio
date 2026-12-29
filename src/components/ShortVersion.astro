@@ -1,0 +1,159 @@
+---
+import Icon from './Icon.astro';
+import { identity, next, education } from '../data/site';
+---
+
+<div id="short-version" popover class="short" role="dialog" aria-modal="true" aria-labelledby="short-title">
+  <div class="short__inner">
+    <div class="short__head">
+      <h2 id="short-title">Om Shah, the short version</h2>
+      <button type="button" popovertarget="short-version" popovertargetaction="hide" aria-label="Close the short version">
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <dl class="short__list">
+      <div>
+        <dt>Now</dt>
+        <dd>
+          Cybersecurity graduate in {identity.location}. Building Loopi, an app that teaches coding, launching on iOS
+          and Android in early 2027. Also runs the website backend, SEO and analytics for a Sydney roofing business.
+        </dd>
+      </div>
+      <div>
+        <dt>Next</dt>
+        <dd>{next.role}, {next.organisation}, starting {next.starts}.</dd>
+      </div>
+      <div>
+        <dt>Study</dt>
+        <dd>{education.degree}, {education.school}, {education.years}.</dd>
+      </div>
+      <div>
+        <dt>Work</dt>
+        <dd>
+          Migrate Zone, part-time from Jul 2023 to May 2026, promoted from Junior Automation Engineer to Automation
+          Engineer in Dec 2024. Co-built Python workflows that cut average case-processing time from about 8.0 to 5.3
+          hours. Python intern at ITonKey in 2024.
+        </dd>
+      </div>
+      <div>
+        <dt>Built</dt>
+        <dd>
+          <a href="/work/loopi/">Loopi</a>, a mobile coding course with on-device code checking and Elo-style
+          difficulty. <a href="/work/eightscope/">EightScope</a>, an external attack-surface monitoring platform
+          (2026). <a href="/#lab">Sentinel</a>, a vulnerability scanner, plus detection labs.
+        </dd>
+      </div>
+      <div>
+        <dt>Uses</dt>
+        <dd>Python, FastAPI, PostgreSQL, TypeScript, React Native, Nmap, Wireshark, Linux.</dd>
+      </div>
+    </dl>
+
+    <div class="short__actions">
+      <a class="btn btn--pen" href={identity.resumePdf} download><Icon name="download" />Download résumé (PDF)</a>
+      <a class="btn btn--ghost" href={`mailto:${identity.email}`}><Icon name="mail" />{identity.email}</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .short {
+    width: min(44rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 22px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 40px 80px -30px rgb(23 26 46 / 0.45),
+      0 2px 6px rgb(23 26 46 / 0.08);
+    overflow: auto;
+  }
+
+  .short::backdrop {
+    background: rgb(23 26 46 / 0.35);
+    backdrop-filter: blur(3px);
+  }
+
+  .short:popover-open {
+    animation: rise 0.35s var(--ease-out);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+  }
+
+  .short__inner {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+  }
+
+  .short__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .short__head h2 {
+    font-size: var(--step-2);
+  }
+
+  .short__head button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .short__head :global(svg) {
+    width: 1.2rem;
+  }
+
+  .short__list {
+    margin: 1.5rem 0 0;
+  }
+
+  .short__list > div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .short__list dt {
+    font-weight: 650;
+    color: var(--pen);
+  }
+
+  .short__list dd {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .short__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 520px) {
+    .short__list > div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

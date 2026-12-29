@@ -1,0 +1,18 @@
+{
+  "name": "omshah-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal portfolio of Om Shah",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/funnel-display": "^6.0.0",
+    "@fontsource/funnel-sans": "^6.0.0",
+    "astro": "^7.5.3"
+  }
+}
