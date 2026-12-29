@@ -21,6 +21,11 @@
    you want it shown.
 5. **Missing years.** The IDS and Android projects have no year.
 
+6. **Loopi screens.** When the updated preview is live, send the screens you want featured. The home page story and
+   the case study both need the new captures.
+7. **NSWEC section.** The AFR ranking line cites Inside State Government, and the election date comes from the NSW
+   Electoral Commission's site. Confirm you're happy to name the NSW Government Graduate Program.
+
 ## Settled
 
 - **Loopi:** "coming to the App Store and Google Play in January or February 2027". There are no store links until it

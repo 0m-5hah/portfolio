@@ -49,6 +49,7 @@ const tracks = [
 ---
 
 <Base
+  scrollLine={false}
   title="Loopi case study · Om Shah"
   themeColor="#14132a"
   description="How Om Shah designed and built Loopi, a mobile app that teaches C# and Python through real code, on-device answer checking and an Elo-style rating."
@@ -57,7 +58,7 @@ const tracks = [
     <header class="case-hero wrap">
       <a class="case-hero__back" href="/#loopi">Back to the overview</a>
       <h1 class="case-hero__title">
-        <span class="case-logo" data-loop="underline" data-loop-pad="14" id="loop-case-title">
+        <span class="case-logo">
           <img src="/brand/loopi/logo-light.svg" alt="Loopi" width="500" height="290" />
         </span>
       </h1>
@@ -75,7 +76,6 @@ const tracks = [
                   alt: 'Loopi’s home screen: Python basics, level 1 of 5, an isometric path towards the Assessment Centre, and a pink card inviting you to start the guide.',
                 },
               ]}
-              loop
               eager
             />
           </div>

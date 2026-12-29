@@ -3,8 +3,8 @@
  * Loopi's mascot, rebuilt as a jointed figure so it can move.
  * Proportions and colours follow the official artwork from learnloopi.com.
  *
- * It appears ("pops out") once the scroll line has drawn its outline, signalled by
- * data-loop-state="visited" on this element (see motion.ts). It then follows the step
+ * The scroll line first draws its outline on its own. Loopi pops out as the line moves on,
+ * signalled by data-loop-state="left" on this element (see motion.ts). It then follows the step
  * showing in the nearest [data-steps] story and changes pose with it, reaching out to
  * tap the phone each time the screen changes.
  *
@@ -139,7 +139,7 @@ const { class: cls = '', at, media, poses = [], label = 'Loopi, the app’s masc
 
     // Animate only while visible and after the line has drawn it in.
     const check = () => {
-      live = visible && m.dataset.loopState === 'visited';
+      live = visible && m.dataset.loopState === 'left';
       if (live || reduce.matches) start();
     };
     let visible = false;
@@ -224,20 +224,29 @@ const { class: cls = '', at, media, poses = [], label = 'Loopi, the app’s masc
     opacity: 0;
   }
 
-  /* Hidden until the line has drawn its outline, then it pops out. */
+  /* Hidden until the line has drawn its outline and moved on, then it pops out.
+     Only the inner drawing scales, so the element's box (which the line traces) never changes. */
   .mascot {
     opacity: 0;
-    scale: 0.7;
-    translate: 0 18px;
+    transition: opacity 0.25s ease;
+  }
+
+  .mascot svg {
+    scale: 0.6;
+    translate: 0 14%;
+    transform-origin: 50% 95%;
     transition:
-      opacity 0.3s ease,
       scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
       translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .mascot[data-loop-state='visited'],
+  .mascot[data-loop-state='left'],
   :global(html:not(.js)) .mascot {
     opacity: 1;
+  }
+
+  .mascot[data-loop-state='left'] svg,
+  :global(html:not(.js)) .mascot svg {
     scale: 1;
     translate: 0 0;
   }

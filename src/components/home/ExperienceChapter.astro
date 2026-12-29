@@ -1,5 +1,5 @@
 ---
-import { experience, caseTime } from '../../data/site';
+import { experience, caseTime, next } from '../../data/site';
 const ratio = caseTime.after / caseTime.before;
 const saving = Math.round((1 - ratio) * 100);
 const steps = ['Document validation', 'File naming', 'Risk flagging', 'Case routing'];
@@ -42,9 +42,23 @@ const steps = ['Document validation', 'File naming', 'Risk flagging', 'Case rout
     </div>
   </div>
 
-  <div class="wrap xp__roles lazy-render">
+  <div class="wrap xp__roles lazy-render" id="roles">
     <h3 class="visually-hidden">Roles</h3>
     <ol class="roles" data-loop="vline" data-loop-pad="30" id="loop-roles">
+      <li class="role">
+        <div class="role__when">
+          <p class="role__dates" data-date={next.startsISO} data-before={`From ${next.starts}`} data-after={`${next.starts} – now`}>
+            From {next.starts}
+          </p>
+          <p class="meta">{next.program}</p>
+        </div>
+        <div class="role__what">
+          <h4>
+            {next.role}
+            <span class="role__org">{next.organisation}</span>
+          </h4>
+        </div>
+      </li>
       {
         experience.map((r) => (
           <li class="role">

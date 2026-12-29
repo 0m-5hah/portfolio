@@ -17,8 +17,8 @@
  *      data-loop-shadow  1 to give the line a cast shadow at this station
  *      data-loop-media   desktop | mobile
  *
- *    Each station gets data-loop-state="visited" once the line has arrived there,
- *    so other elements (the Loopi mascot) can react.
+ *    Each station gets data-loop-state: future, visited (the line is on it) or left (the line
+ *    has moved on), so other elements (the Loopi mascot) can react.
  *
  *    The line never leaves the screen: while it travels between stations both shapes
  *    are clamped into the viewport, so it re-forms in view instead of flying off.
@@ -463,6 +463,7 @@ function writeLoop(
   let colour: [number, number, number];
   let shadowAmt: number;
   let arrived: number;
+  let leaving = -1;
 
   if (i < 0 || i >= stations.length - 1) {
     const idx = i < 0 ? 0 : stations.length - 1;
@@ -491,9 +492,13 @@ function writeLoop(
     width = widthOf(A) + (widthOf(B) - widthOf(A)) * e;
     shadowAmt = shadowOf(A) + (shadowOf(B) - shadowOf(A)) * e;
     arrived = e > 0.97 ? i + 1 : i;
+    if (e > 0.18) leaving = i;
   }
 
-  stations.forEach((el, k) => setState(el, k <= arrived ? 'visited' : 'future'));
+  // future: not reached yet. visited: the line is on it. left: the line has moved on.
+  stations.forEach((el, k) =>
+    setState(el, k < arrived || k === leaving ? 'left' : k === arrived ? 'visited' : 'future'),
+  );
 
   // Quadratic curves through the midpoints keep the line smooth with few points.
   const f = (v: number) => Math.round(v * 10) / 10;

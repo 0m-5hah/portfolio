@@ -1,54 +1,69 @@
 ---
 import Icon from './Icon.astro';
 import { identity, next, education } from '../data/site';
+
+// Newest first in each group. Kept short: one line of what, one of when.
+const groups = [
+  {
+    title: 'Work',
+    rows: [
+      { what: next.role, where: next.organisation, when: `From ${next.starts}`, date: next.startsISO, after: `Since ${next.starts}` },
+      { what: 'Website backend, SEO and analytics', where: 'Sydney Roof Painting & Restoration, freelance', when: 'Ongoing' },
+      { what: 'Automation Engineer', where: 'Migrate Zone, part-time. Cut average case time from 8.0 to 5.3 hours.', when: '2023–2026' },
+      { what: 'Python Backend Developer Intern', where: 'ITonKey, part-time', when: '2024' },
+    ],
+  },
+  {
+    title: 'Built',
+    rows: [
+      { what: 'Loopi', href: '/work/loopi/', where: 'A phone app that teaches C# and Python with real code', when: 'iOS and Android, early 2027' },
+      { what: 'EightScope', href: '/work/eightscope/', where: 'External attack-surface monitoring for small businesses', when: '2026' },
+      { what: 'Sentinel', href: '/#sentinel', where: 'Network vulnerability scanner, UTS capstone', when: '2025' },
+    ],
+  },
+  {
+    title: 'Study',
+    rows: [{ what: education.degree, where: education.school, when: education.years }],
+  },
+];
 ---
 
 <div id="short-version" popover class="short" role="dialog" aria-modal="true" aria-labelledby="short-title">
   <div class="short__inner">
     <div class="short__head">
-      <h2 id="short-title">Om Shah, the short version</h2>
+      <div>
+        <h2 id="short-title">Om Shah, the short version</h2>
+        <p class="short__lead">Cybersecurity graduate in {identity.location} who builds software.</p>
+      </div>
       <button type="button" popovertarget="short-version" popovertargetaction="hide" aria-label="Close the short version">
         <Icon name="close" />
       </button>
     </div>
 
-    <dl class="short__list">
-      <div>
-        <dt>Now</dt>
-        <dd>
-          Cybersecurity graduate in {identity.location}. Building Loopi, an app that teaches coding, launching on iOS
-          and Android in early 2027. Also runs the website backend, SEO and analytics for a Sydney roofing business.
-        </dd>
-      </div>
-      <div>
-        <dt>Next</dt>
-        <dd>{next.role}, {next.organisation}, starting {next.starts}.</dd>
-      </div>
-      <div>
-        <dt>Study</dt>
-        <dd>{education.degree}, {education.school}, {education.years}.</dd>
-      </div>
-      <div>
-        <dt>Work</dt>
-        <dd>
-          Migrate Zone, part-time from Jul 2023 to May 2026, promoted from Junior Automation Engineer to Automation
-          Engineer in Dec 2024. Co-built Python workflows that cut average case-processing time from about 8.0 to 5.3
-          hours. Python intern at ITonKey in 2024.
-        </dd>
-      </div>
-      <div>
-        <dt>Built</dt>
-        <dd>
-          <a href="/work/loopi/">Loopi</a>, a mobile coding course with on-device code checking and Elo-style
-          difficulty. <a href="/work/eightscope/">EightScope</a>, an external attack-surface monitoring platform
-          (2026). <a href="/#lab">Sentinel</a>, a vulnerability scanner, plus detection labs.
-        </dd>
-      </div>
-      <div>
-        <dt>Uses</dt>
-        <dd>Python, FastAPI, PostgreSQL, TypeScript, React Native, Nmap, Wireshark, Linux.</dd>
-      </div>
-    </dl>
+    {
+      groups.map((g) => (
+        <section class="short__group" aria-label={g.title}>
+          <h3>{g.title}</h3>
+          <ul>
+            {g.rows.map((r) => (
+              <li>
+                <div>
+                  <p class="short__what">
+                    {r.href ? <a href={r.href} data-close-short>{r.what}</a> : r.what}
+                  </p>
+                  <p class="short__where">{r.where}</p>
+                </div>
+                <p class="short__when" data-date={r.date} data-before={r.date ? r.when : undefined} data-after={r.after}>
+                  {r.when}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="short__tools">Python, FastAPI, PostgreSQL, TypeScript, React Native, Nmap, Wireshark, Linux</p>
 
     <div class="short__actions">
       <a class="btn btn--pen" href={identity.resumePdf} download><Icon name="download" />Download résumé (PDF)</a>
@@ -57,9 +72,20 @@ import { identity, next, education } from '../data/site';
   </div>
 </div>
 
+<script>
+  const panel = document.getElementById('short-version');
+  panel?.querySelectorAll('[data-close-short]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        panel.hidePopover();
+      } catch {}
+    }),
+  );
+</script>
+
 <style>
   .short {
-    width: min(44rem, calc(100% - 1.5rem));
+    width: min(42rem, calc(100% - 1.5rem));
     max-height: calc(100dvh - 1.5rem);
     margin: auto;
     padding: 0;
@@ -75,7 +101,6 @@ import { identity, next, education } from '../data/site';
 
   .short::backdrop {
     background: rgb(23 26 46 / 0.35);
-    backdrop-filter: blur(3px);
   }
 
   .short:popover-open {
@@ -90,7 +115,7 @@ import { identity, next, education } from '../data/site';
   }
 
   .short__inner {
-    padding: clamp(1.25rem, 4vw, 2.25rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
   }
 
   .short__head {
@@ -102,6 +127,11 @@ import { identity, next, education } from '../data/site';
 
   .short__head h2 {
     font-size: var(--step-2);
+  }
+
+  .short__lead {
+    margin-top: 0.4rem;
+    color: var(--graphite);
   }
 
   .short__head button {
@@ -117,30 +147,66 @@ import { identity, next, education } from '../data/site';
     cursor: pointer;
   }
 
+  .short__head button:hover {
+    background: var(--paper-deep);
+  }
+
   .short__head :global(svg) {
     width: 1.2rem;
   }
 
-  .short__list {
-    margin: 1.5rem 0 0;
+  .short__group {
+    margin-top: 1.25rem;
   }
 
-  .short__list > div {
+  .short__group h3 {
+    font: 600 var(--step--1) / 1.2 var(--font-body);
+    letter-spacing: 0;
+    color: var(--graphite);
+    padding-bottom: 0.5rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .short__group ul {
+    list-style: none;
+  }
+
+  .short__group li {
     display: grid;
-    grid-template-columns: 5rem 1fr;
-    gap: 1rem;
-    padding: 0.85rem 0;
-    border-top: 1px solid var(--rule);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1.5rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
   }
 
-  .short__list dt {
-    font-weight: 650;
-    color: var(--pen);
+  .short__what {
+    font: 650 1.05rem / 1.3 var(--font-display);
   }
 
-  .short__list dd {
-    margin: 0;
-    line-height: 1.5;
+  .short__what a {
+    text-decoration-thickness: 1.5px;
+  }
+
+  .short__where {
+    margin-top: 0.1rem;
+    font-size: 0.95rem;
+    color: var(--graphite);
+    line-height: 1.4;
+  }
+
+  .short__when {
+    font-size: 0.92rem;
+    color: var(--graphite);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .short__tools {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+    color: var(--graphite);
   }
 
   .short__actions {
@@ -151,9 +217,12 @@ import { identity, next, education } from '../data/site';
   }
 
   @media (max-width: 520px) {
-    .short__list > div {
+    .short__group li {
       grid-template-columns: 1fr;
-      gap: 0.2rem;
+    }
+    .short__when {
+      text-align: left;
+      white-space: normal;
     }
   }
 </style>

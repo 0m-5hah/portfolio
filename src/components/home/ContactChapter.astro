@@ -1,32 +1,7 @@
 ---
 import Icon from '../Icon.astro';
-import { identity, next } from '../../data/site';
+import { identity } from '../../data/site';
 ---
-
-<section id="next" class="next tone" data-tone="pen" aria-labelledby="next-title">
-  <div class="wrap next__grid">
-    <p class="next__badge">
-      <span class="next__tick" data-loop="tick" data-loop-pad="0" data-loop-width="4" data-loop-offset="0.36" id="loop-offer-tick" aria-hidden="true"></span>
-      Offer accepted
-    </p>
-    <h2 id="next-title" class="next__what">{next.role} at the {next.organisation}</h2>
-    <p class="next__when" data-date={next.startsISO} data-before={`Starting ${next.starts}`} data-after={`Since ${next.starts}`}>
-      From {next.starts}
-    </p>
-    <div class="next__facts">
-      <p>
-        I’m joining through the {next.program}. The Australian Financial Review’s Top 100 Graduate Employers list has
-        named it Australia’s most popular Government and Defence graduate employer, and placed it in the top 10 overall.{' '}
-        <a class="next__source" href={next.programSource} rel="noopener" target="_blank">Source<span class="visually-hidden">: Inside State Government (opens in a new tab)</span></a>
-      </p>
-      <p>
-        The <a href={next.organisationUrl} rel="noopener" target="_blank">{next.organisation}<span class="visually-hidden"> (opens in a new tab)</span></a>{' '}
-        runs state and local government elections in NSW. My start date falls six weeks before the 2027 NSW State election
-        on 13 March.
-      </p>
-    </div>
-  </div>
-</section>
 
 <section id="contact" class="contact tone" data-tone="pen" aria-labelledby="contact-title">
   <div class="wrap">
@@ -48,88 +23,11 @@ import { identity, next } from '../../data/site';
 
 <style>
   .contact {
-    padding-block: 0 clamp(5rem, 12vh, 8rem);
+    padding-block: clamp(5rem, 14vh, 9rem) clamp(5rem, 12vh, 8rem);
     overflow: hidden;
   }
 
-  /* ---------- the accepted offer ---------- */
-  .next {
-    padding-block: clamp(5rem, 14vh, 9rem) clamp(4rem, 10vh, 6rem);
-  }
-
-  .next__grid {
-    display: grid;
-    justify-items: start;
-  }
-
-  .next__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.45rem 1rem 0.45rem 0.6rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.12);
-    border: 1px solid rgb(255 255 255 / 0.28);
-    font-weight: 600;
-  }
-
-  /* The scroll line draws the tick in this box. */
-  .next__tick {
-    display: inline-block;
-    width: 1.35rem;
-    height: 1rem;
-  }
-
-  :global(html:not(.js)) .next__tick {
-    border-bottom: 3px solid #fff;
-    border-left: 3px solid #fff;
-    height: 0.55rem;
-    width: 1rem;
-    rotate: -45deg;
-  }
-
-  .next__what {
-    margin-top: 1.5rem;
-    max-width: 16ch;
-    font: 700 clamp(2.75rem, 1rem + 6.5vw, 7rem) / 0.98 var(--font-display);
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-
-  .next__when {
-    margin-top: 1.25rem;
-    font: 600 var(--step-1) / 1.3 var(--font-display);
-    color: #e3e6ff;
-  }
-
-  .next__facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 3rem;
-    margin-top: clamp(2.5rem, 7vh, 4rem);
-    padding-top: 1.75rem;
-    border-top: 1px solid rgb(255 255 255 / 0.25);
-    max-width: 64rem;
-    color: #e3e6ff;
-  }
-
-  .next__facts a {
-    color: #fff;
-  }
-
-  .next__source {
-    font-size: var(--step--1);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 760px) {
-    .next__facts {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .contact__main {
-    padding-top: clamp(3rem, 10vh, 6rem);
     display: grid;
     justify-items: start;
     gap: 1.5rem;

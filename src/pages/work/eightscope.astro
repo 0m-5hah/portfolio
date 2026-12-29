@@ -41,6 +41,7 @@ const eightPath = (() => {
 ---
 
 <Base
+  scrollLine={false}
   title="EightScope case study · Om Shah"
   description="How Om Shah designed and built EightScope, an external attack-surface monitoring platform for small businesses: domain verification, 26 assessment modules, prioritised findings and change tracking."
 >
@@ -111,7 +112,7 @@ const eightPath = (() => {
               EightScope checks eight external areas of a verified domain. Every check and finding belongs to one of
               them.
             </p>
-            <div class="eight" data-loop="eight" data-loop-pad="0" id="loop-case-eight">
+            <div class="eight">
               <svg class="eight__static" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <path d={eightPath} vector-effect="non-scaling-stroke"></path>
               </svg>
@@ -306,10 +307,6 @@ const eightPath = (() => {
     fill: none;
     stroke: var(--pen);
     stroke-width: 2.6;
-  }
-
-  html.js .eight__static {
-    display: none;
   }
 
   .eight ul {

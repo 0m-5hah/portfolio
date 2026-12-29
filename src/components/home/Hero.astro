@@ -27,8 +27,7 @@ const index = [
       </p>
 
       <div class="hero__side">
-        <a class="hero__offer" href="#next" data-loop="scribble" data-loop-pad="16" data-loop-offset="0.45" id="loop-offer">
-          <span class="hero__offer-badge"><Icon name="check" />Offer accepted</span>
+        <a class="hero__offer" href="#roles" data-loop="scribble" data-loop-pad="16" data-loop-offset="0.45" id="loop-offer">
           <span class="hero__offer-role">{next.role}, {next.organisation}</span>
           <span class="hero__offer-when" data-date={next.startsISO} data-before={`Starting ${next.starts}`} data-after={`Since ${next.starts}`}>
             From {next.starts}
@@ -178,23 +177,6 @@ const index = [
     box-shadow:
       1px 2px 3px rgb(var(--shadow) / 0.06),
       10px 18px 34px -14px rgb(var(--shadow) / 0.42);
-  }
-
-  .hero__offer-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    justify-self: start;
-    padding: 0.2rem 0.65rem 0.2rem 0.45rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--pen) 12%, white);
-    color: var(--pen);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .hero__offer-badge :global(svg) {
-    width: 1rem;
   }
 
   .hero__offer-role {
