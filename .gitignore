@@ -17,3 +17,6 @@ content/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Standalone showcase bundle (npm run build:showcases)
+dist-showcases/

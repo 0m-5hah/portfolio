@@ -1,0 +1,654 @@
+{
+ "onboarding": {
+  "src": "onboarding.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 36.6,
+  "bytes": 2193588,
+  "chapters": [
+   {
+    "id": "launch",
+    "start": 0,
+    "end": 1.3,
+    "still": "onboarding-0.webp"
+   },
+   {
+    "id": "intro",
+    "start": 1.3,
+    "end": 10.1,
+    "still": "onboarding-1.webp"
+   },
+   {
+    "id": "lasso",
+    "start": 10.1,
+    "end": 12.9,
+    "still": "onboarding-2.webp"
+   },
+   {
+    "id": "fall",
+    "start": 12.9,
+    "end": 15.7,
+    "still": "onboarding-3.webp"
+   },
+   {
+    "id": "hook",
+    "start": 15.7,
+    "end": 19.6,
+    "still": "onboarding-4.webp"
+   },
+   {
+    "id": "placement",
+    "start": 19.6,
+    "end": 23.7,
+    "still": "onboarding-5.webp"
+   },
+   {
+    "id": "swing",
+    "start": 23.7,
+    "end": 27.4,
+    "still": "onboarding-6.webp"
+   },
+   {
+    "id": "run",
+    "start": 27.4,
+    "end": 29.2,
+    "still": "onboarding-7.webp"
+   },
+   {
+    "id": "portal",
+    "start": 29.2,
+    "end": 31.8,
+    "still": "onboarding-8.webp"
+   },
+   {
+    "id": "home",
+    "start": 31.8,
+    "end": 36.6,
+    "still": "onboarding-9.webp"
+   }
+  ]
+ },
+ "guide-l1": {
+  "src": "guide-l1.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 35.9,
+  "bytes": 3048041,
+  "chapters": [
+   {
+    "id": "press",
+    "start": 1.5,
+    "end": 6.7,
+    "still": "guide-l1-0.webp",
+    "label": "Pack the apples",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 6.7,
+    "end": 9.133,
+    "still": "guide-l1-1.webp",
+    "label": "Next",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 9.133,
+    "end": 12.2,
+    "still": "guide-l1-2.webp",
+    "label": "Sort Milk",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 12.2,
+    "end": 15.267,
+    "still": "guide-l1-3.webp",
+    "label": "Sort 1.20",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 15.267,
+    "end": 18.1,
+    "still": "guide-l1-4.webp",
+    "label": "Sort 2",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 18.1,
+    "end": 20.533,
+    "still": "guide-l1-5.webp",
+    "label": "Next",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 20.533,
+    "end": 24.367,
+    "still": "guide-l1-6.webp",
+    "label": "Scan the milk",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 24.367,
+    "end": 28.2,
+    "still": "guide-l1-7.webp",
+    "label": "Scan the bread",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 28.2,
+    "end": 30.633,
+    "still": "guide-l1-8.webp",
+    "label": "Next",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 30.633,
+    "end": 35.9,
+    "still": "guide-l1-9.webp",
+    "label": "Print the receipt",
+    "title": ""
+   }
+  ]
+ },
+ "guide-l2": {
+  "src": "guide-l2.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 26.267,
+  "bytes": 2742244,
+  "chapters": [
+   {
+    "id": "press",
+    "start": 1.5,
+    "end": 5.833,
+    "still": "guide-l2-0.webp",
+    "label": "Type 5.00",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 5.833,
+    "end": 8.867,
+    "still": "guide-l2-1.webp",
+    "label": "Turn it into a number",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 8.867,
+    "end": 11.3,
+    "still": "guide-l2-2.webp",
+    "label": "Next",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 11.3,
+    "end": 16.067,
+    "still": "guide-l2-3.webp",
+    "label": "Check 5.00",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 16.067,
+    "end": 21.167,
+    "still": "guide-l2-4.webp",
+    "label": "Try 2.00",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 21.167,
+    "end": 26.267,
+    "still": "guide-l2-5.webp",
+    "label": "Try 4.90",
+    "title": ""
+   }
+  ]
+ },
+ "guide-l3": {
+  "src": "guide-l3.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 18.5,
+  "bytes": 1130151,
+  "chapters": [
+   {
+    "id": "press",
+    "start": 1.5,
+    "end": 10.2,
+    "still": "guide-l3-0.webp",
+    "label": "Run the loop",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 10.2,
+    "end": 12.633,
+    "still": "guide-l3-1.webp",
+    "label": "Next",
+    "title": ""
+   },
+   {
+    "id": "press",
+    "start": 12.633,
+    "end": 18.5,
+    "still": "guide-l3-2.webp",
+    "label": "Run the loop",
+    "title": ""
+   }
+  ]
+ },
+ "mode-plan": {
+  "src": "mode-plan.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 33.133,
+  "bytes": 3172324,
+  "chapters": [
+   {
+    "id": "read",
+    "start": 1.4,
+    "end": 2.1,
+    "still": "mode-plan-0.webp"
+   },
+   {
+    "id": "pick",
+    "start": 2.1,
+    "end": 5.267,
+    "still": "mode-plan-1.webp"
+   },
+   {
+    "id": "wrong",
+    "start": 5.267,
+    "end": 11.167,
+    "still": "mode-plan-2.webp"
+   },
+   {
+    "id": "fix",
+    "start": 11.167,
+    "end": 18.6,
+    "still": "mode-plan-3.webp"
+   },
+   {
+    "id": "right",
+    "start": 18.6,
+    "end": 20.1,
+    "still": "mode-plan-4.webp"
+   },
+   {
+    "id": "match",
+    "start": 20.1,
+    "end": 29.933,
+    "still": "mode-plan-5.webp"
+   },
+   {
+    "id": "score",
+    "start": 29.933,
+    "end": 33.133,
+    "still": "mode-plan-6.webp"
+   }
+  ]
+ },
+ "mode-order": {
+  "src": "mode-order.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 30.0,
+  "bytes": 3776855,
+  "chapters": [
+   {
+    "id": "read",
+    "start": 1.4,
+    "end": 2.1,
+    "still": "mode-order-0.webp"
+   },
+   {
+    "id": "pick",
+    "start": 2.1,
+    "end": 4.8,
+    "still": "mode-order-1.webp"
+   },
+   {
+    "id": "wrong",
+    "start": 4.8,
+    "end": 13.4,
+    "still": "mode-order-2.webp"
+   },
+   {
+    "id": "fix",
+    "start": 13.4,
+    "end": 18.9,
+    "still": "mode-order-3.webp"
+   },
+   {
+    "id": "right",
+    "start": 18.9,
+    "end": 26.8,
+    "still": "mode-order-4.webp"
+   },
+   {
+    "id": "score",
+    "start": 26.8,
+    "end": 30.0,
+    "still": "mode-order-5.webp"
+   }
+  ]
+ },
+ "mode-predict": {
+  "src": "mode-predict.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 30.833,
+  "bytes": 2955256,
+  "chapters": [
+   {
+    "id": "read",
+    "start": 1.4,
+    "end": 2.1,
+    "still": "mode-predict-0.webp"
+   },
+   {
+    "id": "explain",
+    "start": 2.1,
+    "end": 9.833,
+    "still": "mode-predict-1.webp"
+   },
+   {
+    "id": "wrong",
+    "start": 9.833,
+    "end": 15.733,
+    "still": "mode-predict-2.webp"
+   },
+   {
+    "id": "fix",
+    "start": 15.733,
+    "end": 18.233,
+    "still": "mode-predict-3.webp"
+   },
+   {
+    "id": "right",
+    "start": 18.233,
+    "end": 27.633,
+    "still": "mode-predict-4.webp"
+   },
+   {
+    "id": "score",
+    "start": 27.633,
+    "end": 30.833,
+    "still": "mode-predict-5.webp"
+   }
+  ]
+ },
+ "mode-bug": {
+  "src": "mode-bug.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 28.033,
+  "bytes": 3232218,
+  "chapters": [
+   {
+    "id": "read",
+    "start": 1.4,
+    "end": 2.1,
+    "still": "mode-bug-0.webp"
+   },
+   {
+    "id": "pick",
+    "start": 2.1,
+    "end": 8.033,
+    "still": "mode-bug-1.webp"
+   },
+   {
+    "id": "wrong",
+    "start": 8.033,
+    "end": 14.133,
+    "still": "mode-bug-2.webp"
+   },
+   {
+    "id": "fix",
+    "start": 14.133,
+    "end": 17.633,
+    "still": "mode-bug-3.webp"
+   },
+   {
+    "id": "right",
+    "start": 17.633,
+    "end": 26.233,
+    "still": "mode-bug-4.webp"
+   },
+   {
+    "id": "score",
+    "start": 26.233,
+    "end": 28.033,
+    "still": "mode-bug-5.webp"
+   }
+  ]
+ },
+ "mode-write": {
+  "src": "mode-write.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 21.4,
+  "bytes": 2060375,
+  "chapters": [
+   {
+    "id": "read",
+    "start": 1.4,
+    "end": 2.1,
+    "still": "mode-write-0.webp"
+   },
+   {
+    "id": "type",
+    "start": 2.1,
+    "end": 4.3,
+    "still": "mode-write-1.webp"
+   },
+   {
+    "id": "test",
+    "start": 4.3,
+    "end": 8.3,
+    "still": "mode-write-2.webp"
+   },
+   {
+    "id": "fix",
+    "start": 8.3,
+    "end": 13.8,
+    "still": "mode-write-3.webp"
+   },
+   {
+    "id": "right",
+    "start": 13.8,
+    "end": 19.6,
+    "still": "mode-write-4.webp"
+   },
+   {
+    "id": "score",
+    "start": 19.6,
+    "end": 21.4,
+    "still": "mode-write-5.webp"
+   }
+  ]
+ },
+ "stepthrough": {
+  "src": "stepthrough.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 10.9,
+  "bytes": 1288015,
+  "chapters": [
+   {
+    "id": "step",
+    "start": 2.1,
+    "end": 4.3,
+    "still": "stepthrough-0.webp"
+   },
+   {
+    "id": "step",
+    "start": 4.3,
+    "end": 6.5,
+    "still": "stepthrough-1.webp"
+   },
+   {
+    "id": "step",
+    "start": 6.5,
+    "end": 8.7,
+    "still": "stepthrough-2.webp"
+   },
+   {
+    "id": "step",
+    "start": 8.7,
+    "end": 10.9,
+    "still": "stepthrough-3.webp"
+   }
+  ]
+ },
+ "path": {
+  "src": "path.mp4",
+  "width": 640,
+  "height": 1386,
+  "duration": 26.4,
+  "bytes": 1653902,
+  "chapters": [
+   {
+    "id": "down",
+    "start": 1.5,
+    "end": 8.2,
+    "still": "path-0.webp",
+    "how": "toilet flush, 3 levels down"
+   },
+   {
+    "id": "up",
+    "start": 8.2,
+    "end": 16.9,
+    "still": "path-1.webp",
+    "how": "portal, 4 levels up"
+   },
+   {
+    "id": "hop",
+    "start": 16.9,
+    "end": 21.5,
+    "still": "path-2.webp"
+   },
+   {
+    "id": "island",
+    "start": 21.5,
+    "end": 26.4,
+    "still": "path-3.webp"
+   }
+  ]
+ },
+ "home": {
+  "src": "home.mp4",
+  "width": 716,
+  "height": 436,
+  "duration": 24,
+  "bytes": 540446,
+  "chapters": [
+   {
+    "id": "all",
+    "start": 0,
+    "end": 24,
+    "still": "home-0.webp"
+   }
+  ]
+ },
+ "rack": {
+  "src": "rack.mp4",
+  "width": 716,
+  "height": 494,
+  "duration": 22.2,
+  "bytes": 759694,
+  "chapters": [
+   {
+    "id": "pseudocode",
+    "start": 1.2,
+    "end": 5.4,
+    "still": "rack-0.webp"
+   },
+   {
+    "id": "assembly",
+    "start": 5.4,
+    "end": 9.6,
+    "still": "rack-1.webp"
+   },
+   {
+    "id": "predict",
+    "start": 9.6,
+    "end": 13.8,
+    "still": "rack-2.webp"
+   },
+   {
+    "id": "bug",
+    "start": 13.8,
+    "end": 18.0,
+    "still": "rack-3.webp"
+   },
+   {
+    "id": "write",
+    "start": 18.0,
+    "end": 22.2,
+    "still": "rack-4.webp"
+   }
+  ]
+ },
+ "hidehint": {
+  "src": "hidehint.mp4",
+  "width": 780,
+  "height": 540,
+  "duration": 9,
+  "bytes": 365650,
+  "chapters": [
+   {
+    "id": "all",
+    "start": 0,
+    "end": 9,
+    "still": "hidehint-0.webp"
+   }
+  ]
+ },
+ "island": {
+  "src": "island.mp4",
+  "width": 700,
+  "height": 640,
+  "duration": 6,
+  "bytes": 225095,
+  "chapters": [
+   {
+    "id": "all",
+    "start": 0,
+    "end": 6,
+    "still": "island-0.webp"
+   }
+  ]
+ },
+ "wardrobe": {
+  "src": "wardrobe.mp4",
+  "width": 780,
+  "height": 1330,
+  "duration": 16.4,
+  "bytes": 1045763,
+  "chapters": [
+   {
+    "id": "hats",
+    "start": 1.2,
+    "end": 9.3,
+    "still": "wardrobe-0.webp"
+   },
+   {
+    "id": "packs",
+    "start": 9.3,
+    "end": 16.4,
+    "still": "wardrobe-1.webp"
+   }
+  ]
+ }
+}

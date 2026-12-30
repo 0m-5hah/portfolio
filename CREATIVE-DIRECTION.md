@@ -18,6 +18,28 @@ compare and rescan. Automation shortens a loop. So the line takes a different fo
 | Next | An open line leaving the page | The NSW Electoral Commission role hasn't started |
 | Contact | A loop around the email address | The last thing to circle |
 
+## The Loopi case study: the trail
+
+On `/work/loopi/` the pen line becomes Loopi's own: the trail from his logo, the loop he has just run before
+he leaps. It runs down the left of the page in Loopi Violet, draws itself as you scroll, and loops once at
+every chapter. Ahead of the tip it's a faint dotted route, behind it solid, the same way the app's Path
+draws locked and finished edges. Loopi hangs from the tip by one hand, as he hangs from the rope in
+onboarding, and sways when the page moves.
+
+Each chapter is one stage of a learner's first week, in order: the first minute, a picture story, the code
+behind it, practice, progress, the character. The showcases are real films of the app, and the two
+interactive pieces (the trace and the rating) use data produced by the app's own code.
+
+| Element | Rule |
+| --- | --- |
+| Pink | Only things you press, as in the app: the Next button, sliders, the "press" pills |
+| Violet | Loopi, the trail and anything currently running |
+| Type | Funnel Display and Funnel Sans, as on the rest of the site; JetBrains Mono only for code |
+| Motion | Scroll scrubs the onboarding film (it rewinds, as Back does in the app); everything else plays when on screen and pauses off it |
+
+Reduced motion: the trail is drawn in full, the onboarding becomes a storyboard of stills, and no film plays
+by itself.
+
 ## Tokens
 
 | Name | Hex | Use |

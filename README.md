@@ -47,6 +47,22 @@ The résumé should stay on one A4 page. Open the PDF after regenerating it to c
 
 Reduced motion and no-JS paths are handled in CSS. See `CREATIVE-DIRECTION.md` for the reasoning.
 
+## The Loopi case study and its showcases
+
+`/work/loopi/` is built from portable components in `src/showcases/` (custom elements with no framework),
+filmed from the real app. They're documented in `src/showcases/README.md`, including how to reuse them on
+learnloopi.com or anywhere else.
+
+| Command | What it does |
+| --- | --- |
+| `npm run check:showcases` | Checks the rating explorer's maths against results from the app's own code |
+| `npm run build:showcases` | Builds `dist-showcases/`: a standalone bundle, the media and a demo page |
+
+The films are in `public/showcases/loopi/media/` (about 31 MB, loaded only as each one nears the viewport).
+They're captured from the private preview by `tools/loopi-capture/` and the data comes from the app's
+interpreters through `tools/loopi-data/`. The preview key is never stored in this repository: pass it as
+`LOOPI_PREVIEW_KEY` when capturing.
+
 ## Privacy rules for this repository
 
 - `content/` holds private source material. It is git-ignored and must never be published.

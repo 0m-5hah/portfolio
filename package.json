@@ -7,12 +7,18 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:showcases": "node src/showcases/build.mjs",
+    "check:showcases": "node tools/loopi-data/check-rating.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/funnel-display": "^6.0.0",
     "@fontsource/funnel-sans": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

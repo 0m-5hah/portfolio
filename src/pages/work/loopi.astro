@@ -1,308 +1,426 @@
 ---
-import { Image } from 'astro:assets';
+/**
+ * Loopi case study. The showcases (<loopi-*> elements) are portable components from
+ * src/showcases/, filmed from the real app; this page only arranges them and tells the story.
+ * See src/showcases/README.md for how they work and how to reuse them elsewhere.
+ */
 import Base from '../../layouts/Base.astro';
-import Phone from '../../components/Phone.astro';
 import Icon from '../../components/Icon.astro';
-import LinesInOrder from '../../components/LinesInOrder.astro';
 import '../../styles/case.css';
+import films from '../../showcases/loopi/data/films.json';
+import { worlds, valueChain, modes } from '../../showcases/loopi/content';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '../../showcases/loopi/showcases.css';
+import monoFont from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 
-import home from '../../assets/loopi/home.png';
-import guideA from '../../assets/loopi/guide-explain.png';
-import guideB from '../../assets/loopi/guide-run.png';
-import practice from '../../assets/loopi/practice.png';
-import profile from '../../assets/loopi/profile.png';
-import csBasics from '../../assets/loopi/courses-csharp-basics.jpg';
-import csObjects from '../../assets/loopi/courses-csharp-objects.jpg';
-import csApi from '../../assets/loopi/courses-aspnet-apis.jpg';
-import pyBasics from '../../assets/loopi/courses-python.jpg';
-import pyData from '../../assets/loopi/courses-python-data.jpg';
-import pyPrograms from '../../assets/loopi/courses-python-programs.jpg';
-
-const modes = [
-  { img: 'scene-plan.svg', name: 'Plan the steps', text: 'Order the steps in plain words, then match each one to a line of code.' },
-  { img: 'scene-assemble.svg', name: 'Put it in order', text: 'Drag real lines of code into place until the program works.' },
-  { img: 'scene-debug.svg', name: 'Catch the bug', text: 'Find the broken line, then pick what’s wrong with it.' },
-  { img: 'scene-predict.svg', name: 'Predict the output', text: 'Read the code and say what it prints before it runs.' },
-  { img: 'scene-write.svg', name: 'Write it yourself', text: 'Type a solution and see straight away whether it passes.' },
-];
-
-const ranks = ['Beginner', 'Novice', 'Apprentice', 'Developer', 'Skilled', 'Senior', 'Expert'];
-
-const tracks = [
-  {
-    lang: 'C# and .NET',
-    courses: [
-      { img: csBasics, levels: '1–5', name: 'C# basics', text: 'Variables, input, loops, methods and collections.' },
-      { img: csObjects, levels: '6–10', name: 'Object-oriented C#', text: 'Classes, interfaces, exceptions, LINQ and async.' },
-      { img: csApi, levels: '11–18', name: 'Web APIs with ASP.NET Core', text: 'Projects, DI, REST, EF Core, auth, tests and Azure.' },
-    ],
-  },
-  {
-    lang: 'Python',
-    courses: [
-      { img: pyBasics, levels: '1–5', name: 'Python basics', text: 'Variables, f-strings, conditions, loops, functions and lists.' },
-      { img: pyData, levels: '6–10', name: 'Working with data', text: 'Dictionaries, records, sorting and cleaning up text.' },
-      { img: pyPrograms, levels: '11–15', name: 'Building bigger programs', text: 'Errors, input validation, your own objects and import.' },
-    ],
-  },
-];
+const media = '/showcases/loopi/media/';
+const still = (film: keyof typeof films, i = 0) => media + films[film].chapters[i].still;
+const lastStill = (film: keyof typeof films) => media + films[film].chapters[films[film].chapters.length - 1].still;
 ---
 
 <Base
   scrollLine={false}
   title="Loopi case study · Om Shah"
   themeColor="#14132a"
-  description="How Om Shah designed and built Loopi, a mobile app that teaches C# and Python through real code, on-device answer checking and an Elo-style rating."
+  description="How Om Shah designed and built Loopi on his own: a mobile app that teaches C# and Python with real code, checked on the phone by two hand-written interpreters, an adaptive rating and a mascot who lives in the interface."
 >
-  <div class="loopi-case" data-tone="loopi">
-    <header class="case-hero wrap">
-      <a class="case-hero__back" href="/#loopi">Back to the overview</a>
-      <h1 class="case-hero__title">
-        <span class="case-logo">
-          <img src="/brand/loopi/logo-light.svg" alt="Loopi" width="500" height="290" />
-        </span>
-      </h1>
-      <div class="grid case-hero__grid">
-        <div class="case-hero__lede">
-          <p class="lede">
-            Loopi teaches people to code on their phone by making them work with real code: planning it, putting it in
-            order, fixing it, predicting it and writing it. I design and build it on my own.
+  <link slot="head" rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+  <article class="lc" data-tone="loopi" media-base={media}>
+    <!-- ============================================================ hero -->
+    <header class="lc-hero wrap">
+      <a class="lc-back" href="/#loopi">Back to the overview</a>
+      <div class="lc-hero__grid">
+        <div class="lc-hero__words">
+          <h1 class="lc-hero__logo" data-trail-stop>
+            <img src="/brand/loopi/logo-light.svg" alt="Loopi" width="500" height="290" />
+          </h1>
+          <p class="lc-hero__claim">A coding course for your phone that runs every answer.</p>
+          <p class="lc-hero__lede">
+            Loopi teaches C# and Python by having you plan, order, fix, predict and write real code. The phone
+            runs your answer to check it, offline. I designed and built all of it on my own, from the
+            interpreters to the stickman who lives in the interface.
           </p>
-          <div class="case-hero__phone">
-            <Phone
-              screens={[
-                {
-                  src: home,
-                  alt: 'Loopi’s home screen: Python basics, level 1 of 5, an isometric path towards the Assessment Centre, and a pink card inviting you to start the guide.',
-                },
-              ]}
-              eager
-            />
-          </div>
+          <dl class="lc-facts">
+            <div><dt>Role</dt><dd>Solo designer and developer</dd></div>
+            <div><dt>Built with</dt><dd>React Native, Expo and TypeScript, for iOS and Android</dd></div>
+            <div><dt>Status</dt><dd>Coming to the App Store and Google Play in January or February 2027</dd></div>
+            <div>
+              <dt>Site</dt>
+              <dd>
+                <a href="https://learnloopi.com/" rel="noopener" target="_blank">learnloopi.com<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span></a>
+              </dd>
+            </div>
+          </dl>
         </div>
-        <dl class="case-facts">
-          <div><dt>Role</dt><dd>Solo designer and developer</dd></div>
-          <div><dt>When</dt><dd>2026, ongoing</dd></div>
-          <div><dt>Platform</dt><dd>iOS and Android, built with React Native and Expo</dd></div>
-          <div><dt>Status</dt><dd>Coming to the App Store and Google Play in January or February 2027.</dd></div>
-          <div>
-            <dt>Links</dt>
-            <dd>
-              <a href="https://learnloopi.com/" rel="noopener" target="_blank">learnloopi.com<Icon name="external" /><span class="visually-hidden">(opens in a new tab)</span></a>
-            </dd>
-          </div>
-        </dl>
+        <div class="lc-hero__stage" data-stage="hero">
+          <!-- The stage takes any film: today the app's own launch, later a 3D render (frame="none"). -->
+          <loopi-film
+            film="onboarding"
+            frame="phone"
+            playback="auto"
+            segment="0-10.1"
+            label="Loopi starting up, filmed in the app: the mark draws itself, then the i in the wordmark turns into Loopi, who waves."
+          >
+            <img src={still('onboarding', 1)} alt="Loopi's welcome screen: “Let's get Loopi.”" width="320" height="693" />
+          </loopi-film>
+        </div>
       </div>
+      <p class="lc-scale">
+        <span>33 levels</span> across C# and Python, <span>567 challenges</span>, <span>315 guide chapters</span> and
+        <span>41 picture stories</span>, every answer checked on the phone by two interpreters I wrote for the app.
+      </p>
     </header>
 
-    <section class="case-section lazy-render" aria-labelledby="l-problem">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-problem">The problem</h2></div>
-          <div class="case-section__body">
-            <p class="lede">
-              A phone is good for five spare minutes, but it’s a hard place to learn to code. Reading about code on a
-              small screen isn’t the same as working with it.
-            </p>
-            <p>
-              I wanted a course where every minute on the phone is spent doing something with real code, where mistakes
-              teach you something, and where difficulty follows what you can actually do rather than how far you’ve
-              scrolled.
-            </p>
-          </div>
+    <!-- ============================================================ 1. onboarding -->
+    <section class="lc-ch" id="first-run" aria-labelledby="h-first-run">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-first-run">The first minute is one continuous scene</h2>
+        <div class="lc-ch__intro">
+          <p>
+            Onboarding asks five things: a language, how well you know it, a few placement questions, a daily goal
+            and whether to sign in. Instead of five screens, it’s one world under a moving camera. Loopi travels
+            between the screens, and every set piece is made from the screen he’s on: the heading’s question
+            mark, the progress bar, the button you press.
+          </p>
+          <p class="lc-aside">Scroll to play it. Every frame is from the app.</p>
+        </div>
+      </div>
+      <div class="lc-track" data-showcase-track style="--steps: 10">
+        <div class="lc-track__stage wrap">
+          <loopi-onboarding drive="scroll" scroll-track="[data-showcase-track]">
+            <img src={still('onboarding', 6)} alt="Loopi swinging on the placement progress bar" width="320" height="693" loading="lazy" />
+          </loopi-onboarding>
+        </div>
+      </div>
+      <div class="wrap lc-why">
+        <h3>Why it holds together</h3>
+        <div class="lc-why__cols">
+          <p>
+            Each move is a pure function of time, built from one pose library. A tap mid-move starts the next one
+            from exactly where Loopi is, and Back mid-swing plays the same swing in reverse instead of snapping.
+          </p>
+          <p>
+            Physics only where it reads: the swing integrates a pendulum and solves the release angle for the
+            screen’s width, and the rope settles as a damped bar. Everywhere else, authored timings. With Reduce
+            motion on, every move becomes a cut.
+          </p>
         </div>
       </div>
     </section>
 
-    <section class="case-section modes lazy-render" aria-labelledby="l-modes">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-modes">Five ways to practise</h2></div>
-          <div class="case-section__body">
-            <p>
-              Every lesson mixes these up, so learners plan, read, fix and write code instead of just watching it. Loopi
-              checks each answer by running it on the phone and looking at the result, so a correct answer written a
-              different way still passes.
-            </p>
-          </div>
+    <!-- ============================================================ 2. picture it -->
+    <section class="lc-ch" id="picture-it" aria-labelledby="h-picture">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-picture">Before the code, a picture</h2>
+        <div class="lc-ch__intro">
+          <p>
+            Each level can open with “Picture it”: a short story drawn with everyday things. Every press of the
+            button acts out one line of real code, and that line lights up on the code card at the same moment,
+            because the drawing and the card read the same clock.
+          </p>
         </div>
-        <ul class="modes__list">
-          {
-            modes.map((m) => (
-              <li>
-                <div class="modes__art">
-                  <img src={`/brand/loopi/${m.img}`} alt="" width="160" height="160" loading="lazy" />
-                </div>
-                <h3>{m.name}</h3>
-                <p>{m.text}</p>
-              </li>
-            ))
-          }
+      </div>
+      <div class="wrap">
+        <loopi-picture>
+          <img src={lastStill('guide-l1')} alt="Loopi's receipt prints “Total: 4.90” beside the line of C# that prints it" width="320" height="693" loading="lazy" />
+        </loopi-picture>
+      </div>
+      <div class="wrap lc-chain">
+        <h3>One number carries through</h3>
+        <p class="lc-chain__note">
+          The stories pick up where the last one left off, and the app’s tests run each story’s code to check the
+          picture shows what it prints.
+        </p>
+        <ol class="lc-chain__list">
+          {valueChain.map((v) => (
+            <li>
+              <span class="lc-chain__level">{v.level}</span>
+              <strong>{v.value}</strong>
+              <span>{v.note}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="wrap lc-worlds">
+        <h3>Six places, one Loopi</h3>
+        <p class="lc-worlds__note">41 stories and 90 scenes. Each setting maps its room onto the ideas: in the noodle bar, tickets on the rail are requests and plates on the pass are responses.</p>
+        <ul class="lc-worlds__list">
+          {worlds.map((w) => (
+            <li>
+              <img src={media + w.still} alt={`${w.place}: ${w.idea}`} width="600" height="608" loading="lazy" />
+              <h4>{w.place}</h4>
+              <p>{w.course}</p>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
 
-    <section class="case-section lazy-render" aria-labelledby="l-try">
+    <!-- ============================================================ 3. code execution -->
+    <section class="lc-ch" id="watch-it-run" aria-labelledby="h-run">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-run">Then watch it run, one line at a time</h2>
+        <div class="lc-ch__intro">
+          <p>
+            This is the shopping loop from the story above, as code. Step through it, change how much money Loopi
+            starts with, or tap a line to have it explained. Watch the highlight jump back up to the{' '}
+            <code>while</code>{' '}line: the next line isn’t always the one below.
+          </p>
+          <p class="lc-aside">
+            Every step, sentence and value below was produced by Loopi’s own interpreters and line explainer. The
+            page only plays them back.
+          </p>
+        </div>
+      </div>
+      <div class="wrap lc-run">
+        <loopi-trace language="csharp">
+          <pre class="lc-fallback"><code>decimal money = 2.00m;
+int cans = 0;
+while (money &gt;= 0.80m)
+&#123;
+    money -= 0.80m;
+    cans++;
+&#125;
+Console.WriteLine($"Cans: &#123;cans&#125;, money left: &#123;money&#125;");</code></pre>
+        </loopi-trace>
+        <figure class="lc-run__app">
+          <loopi-film film="stepthrough" frame="phone" playback="auto" label="The line-by-line walkthrough in the app, stepping through a temperature program that prints 57 instead of 77.">
+            <img src={still('stepthrough', 2)} alt="" width="320" height="693" loading="lazy" />
+          </loopi-film>
+          <figcaption>
+            The same walkthrough in the app, on a wrong answer from the next section: “Divides 9 by 5. Both are whole
+            numbers, so C# keeps only the whole part: 1.”
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============================================================ 4. five modes -->
+    <section class="lc-ch" id="five-ways" aria-labelledby="h-modes">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-modes">Five ways to practise, each with less help</h2>
+        <div class="lc-ch__intro">
+          <p>
+            The app’s Practice tab lays the modes out as a weight rack. The lightest gives you the most of the
+            answer; the heaviest gives you an empty editor. Each one below is a real attempt filmed in the app,
+            wrong answer first.
+          </p>
+          <p class="lc-aside">
+            A wrong answer costs a life and a little rating but is never scored. Only the solved attempt counts,
+            out of 10: logic, the code itself, no hints, and a question about why it works.
+          </p>
+        </div>
+      </div>
       <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-try">Try one</h2></div>
-          <div class="case-section__body try">
-            <LinesInOrder />
-            <div class="try__note">
-              <p>
-                This is a small recreation of a “put it in order” challenge, built for this page. Try a wrong order first.
-              </p>
-              <p>
-                In Loopi, every wrong option names the mistake behind it. A wrong answer should leave you knowing more
-                than a right guess would.
-              </p>
-            </div>
-          </div>
+        <loopi-modes advance>
+          <ol class="lc-fallback">{modes.map((m) => <li><strong>{m.name}</strong> ({m.appName}): {m.rack}</li>)}</ol>
+        </loopi-modes>
+      </div>
+    </section>
+
+    <!-- ============================================================ 5. progression -->
+    <section class="lc-ch" id="adapts" aria-labelledby="h-adapts">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-adapts">A path that moves at your pace</h2>
+        <div class="lc-ch__intro">
+          <p>
+            One rating per language decides what opens and how hard things get. It starts with placement, moves
+            after every solved challenge, and can fall as well as rise, so it reflects what you can do now.
+          </p>
+        </div>
+      </div>
+      <div class="wrap lc-loop">
+        <ol class="lc-loop__list">
+          <li><h3>Placement</h3><p>0, 3 or 5 questions. Each answer picks the next question, and the start is the most likely rating given all of them, between 800 and 1300.</p></li>
+          <li><h3>The rating</h3><p>Elo, as in chess. Challenges are rated too: 800, plus 40 a level, plus 50 a difficulty step. New learners move twice as fast for their first ten.</p></li>
+          <li><h3>What opens</h3><p>Levels open in order, or early 150 points above their easiest challenge. A higher rating also shows more decoy lines.</p></li>
+          <li><h3>What comes back</h3><p>Mistakes made twice come back as targeted practice. Solved challenges return on a 1, 3, 7, 16 and 35 day schedule.</p></li>
+          <li><h3>The island</h3><p>Each course ends at an Assessment Centre with its hardest challenges, 5 to 9 of them. Clear it to earn the course’s card.</p></li>
+        </ol>
+      </div>
+      <div class="wrap lc-adapt">
+        <loopi-rating></loopi-rating>
+      </div>
+      <div class="wrap lc-path">
+        <figure class="lc-path__film">
+          <loopi-film film="path" frame="phone" playback="auto" label="The Path tab in the app: levels as blocks joined like a constellation. Loopi travels from level to level, down by toilet flush and up through a portal, then the view scrolls to the Assessment Centre island.">
+            <img src={still('path', 3)} alt="" width="320" height="693" loading="lazy" />
+          </loopi-film>
+        </figure>
+        <div class="lc-path__words">
+          <h3>The path is a constellation</h3>
+          <p>
+            Levels are blocks in the night sky, joined by lines that brighten as you finish them. Tap one and Loopi
+            goes there himself: a hop to a neighbour, a portal for a long trip up, a toilet flush for a long trip
+            down.
+          </p>
+          <p>
+            The course ends on a floating island, the Assessment Centre. It opens when you finish the course or your
+            rating reaches it, and it stays open even if the rating dips.
+          </p>
+          <figure class="lc-path__island">
+            <loopi-film film="island" frame="detail" playback="auto" label="The first Assessment Centre island: five challenge tiles, a tree, and Loopi asleep in a tent.">
+              <img src={still('island')} alt="" width="700" height="640" loading="lazy" />
+            </loopi-film>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="case-section lazy-render" aria-labelledby="l-rating">
+    <!-- ============================================================ 6. mascot -->
+    <section class="lc-ch" id="loopi" aria-labelledby="h-mascot">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-mascot">Loopi is part of the interface</h2>
+        <div class="lc-ch__intro">
+          <p>
+            Loopi never talks; the instructions are plain words. He acts on the interface instead: he shoves rows,
+            lifts the weights, rides the progress bar. He’s clumsy and overconfident, and the joke is always on
+            him, never on the learner.
+          </p>
+        </div>
+      </div>
+      <div class="wrap lc-wardrobe">
+        <figure class="lc-wardrobe__film">
+          <loopi-film film="wardrobe" frame="detail" playback="auto" label="The wardrobe in the app: arrows beside Loopi's head change his hat, arrows at his chest change his backpack. Locked items are greyed and say how to unlock them.">
+            <img src={still('wardrobe')} alt="" width="780" height="1330" loading="lazy" />
+          </loopi-film>
+        </figure>
+        <div class="lc-wardrobe__words">
+          <h3>A wardrobe he wears everywhere</h3>
+          <p>
+            The current preview has 24 hats and 18 backpacks. They unlock with milestones (a first solve, a
+            seven-day streak, a first card) and with rating: the ladder runs from 850 to 1701, with stops like 1010,
+            1024 and 1111 for people who’d notice.
+          </p>
+          <p>
+            Hats are drawn in the coordinates of his head and packs in those of his chest, so one outfit follows him
+            through every animation: flips, falls and naps, when he takes the pack off and stands it beside him. Every
+            rig in the app wears it, except onboarding’s, where he has only just been drawn from the wordmark.
+          </p>
+        </div>
+      </div>
       <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-rating">Difficulty that follows you</h2></div>
-          <div class="case-section__body">
-            <p class="lede">Each language has its own rating. It starts at 800 and moves both ways.</p>
+        <loopi-cast></loopi-cast>
+      </div>
+    </section>
+
+    <!-- ============================================================ 7. engineering -->
+    <section class="lc-ch lc-eng" id="how" aria-labelledby="h-how">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-how">How it’s built, and why</h2>
+      </div>
+      <div class="wrap">
+        <ol class="lc-decisions">
+          <li>
+            <h3>Check answers by running them, on the phone</h3>
             <p>
-              The rating works like Elo in chess, so challenges have ratings too. The Plan challenge on the practice
-              screen below is rated 1030. Doing well on hard challenges raises your rating, and revealing the answer or
-              doing poorly lowers it. A higher rating unlocks harder lessons early, so confident learners can move ahead
-              and struggling ones aren’t pushed too fast.
+              Comparing text would reject correct answers written another way, and a server would need a network and
+              cost money per run. So the app runs your code against every test case and checks rules such as “don’t
+              hard-code the output”.
             </p>
-            <ol class="ranks" aria-label="Ranks, from lowest to highest">
-              {ranks.map((r, i) => <li style={`--i:${i}`}>{r}</li>)}
-            </ol>
-            <div class="shots">
-              <figure class="case-figure">
-                <Phone screens={[{ src: practice, alt: 'Loopi’s Practice screen with weights from light to heavy and a Plan challenge rated 1030.' }]} />
-                <figcaption>In Practice you pick a weight. Lighter challenges give you more of the answer.</figcaption>
-              </figure>
-              <figure class="case-figure">
-                <Phone screens={[{ src: profile, alt: 'Loopi profile showing a Python rating of 800, Beginner, 100 points from Novice.' }]} />
-                <figcaption>A new Python learner: 800, Beginner, 100 points from Novice.</figcaption>
-              </figure>
-            </div>
-          </div>
+            <p class="lc-cost">
+              That meant writing two interpreters in TypeScript: about 14,000 lines for C#, with simulated EF Core,
+              SQL, xUnit and Azure for the web course, and about 5,000 for Python. They report real compiler codes,
+              keep C#’s exact decimals and stop runaway loops. Code outside what they support is reported as “can’t
+              verify offline”, never marked wrong.
+            </p>
+          </li>
+          <li>
+            <h3>Explanations generated from the code</h3>
+            <p>
+              Explain this line parses the line and describes it at three levels, so every line of all 567 challenges
+              has one without anyone writing it by hand. Before you submit, it never says whether a line is right,
+              and shuffled options carry letters rather than ids, so neither the words nor the accessibility labels
+              leak the answer.
+            </p>
+          </li>
+          <li>
+            <h3>Offline first, accounts optional</h3>
+            <p>
+              Progress lives in SQLite on the phone. Attempts are an append-only log, and progress, the rating and
+              milestones are rebuilt from it rather than stored, so they can’t drift apart.
+            </p>
+            <p class="lc-cost">
+              Signing in adds a backup through Supabase. Append-only rows merge by keeping the first copy; notes,
+              drafts and settings take the newest edit by a hybrid logical clock. Lives are kept outside progress, and
+              a small native clock module stops a changed date from granting them.
+            </p>
+          </li>
+          <li>
+            <h3>One codebase, tested on real phones</h3>
+            <p>
+              Expo SDK 58 and React Native for iOS and Android, with a two-column layout on tablets and two custom
+              native modules. A GitHub workflow builds an unsigned iOS app for testing without a Mac, and every push
+              publishes a private web preview, which is where every film on this page was captured.
+            </p>
+          </li>
+          <li>
+            <h3>Content that can’t quietly be wrong</h3>
+            <p>
+              The content tests run every challenge through the interpreter. Each decoy has to fail the way its label
+              says: a “syntax” decoy mustn’t compile, a “logic” one must compile and print the wrong thing. Predict
+              answers are compared with real output, and every guide chapter and picture story is run to check it
+              shows what it prints. The suite has about 4,100 tests across 90 files.
+            </p>
+          </li>
+          <li>
+            <h3>Animation as a function of time</h3>
+            <p>
+              Picture-it scenes and onboarding moves draw from a stage and a number of milliseconds, nothing else.
+              That makes them interruptible and reversible, lets tests check a scene’s code card without rendering
+              it, and makes Reduce motion simple: draw the last frame. One rig and one pose library serve every
+              Loopi.
+            </p>
+          </li>
+          <li>
+            <h3>Accessibility, including what’s still open</h3>
+            <p>
+              48-point touch targets, Move up, Move down and Remove actions on every draggable row, one spoken summary
+              per result, and colours chosen for contrast: finished blocks use a deeper mint so their white icon
+              reads.
+            </p>
+            <p class="lc-cost">
+              Two gaps remain before launch. Reduce motion is an in-app setting that doesn’t yet follow the phone’s,
+              and white labels on pink buttons are 3.0:1, below the 4.5:1 target.
+            </p>
+          </li>
+        </ol>
+        <div class="lc-role">
+          <h3>My part</h3>
+          <ul>
+            <li>Product, interaction and visual design, from onboarding to the score card.</li>
+            <li>The app, in React Native with Expo, and its two interpreters and line explainers.</li>
+            <li>The curriculum: levels, guides, picture stories and challenges for both languages.</li>
+            <li>The rating, placement, lives and progression rules.</li>
+            <li>Loopi, the course illustrations and every animation.</li>
+            <li>The brand, learnloopi.com and its privacy and account-deletion pages.</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="case-section lazy-render" aria-labelledby="l-explain">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-explain">Explanations, ready when you want them</h2></div>
-          <div class="case-section__body">
-            <ul class="bullets">
-              <li><strong>A short guide before each level.</strong> A few chapters and a quiz, so a new topic never starts cold.</li>
-              <li><strong>Line-by-line walkthroughs.</strong> Step through a program and watch the variables and the screen change.</li>
-              <li><strong>Explain this line.</strong> Tap any line for a plain-English explanation, and save it to a notebook on your phone.</li>
-              <li><strong>Review.</strong> Collects the mistakes you repeat and the topics that need work, then sends you to practise them.</li>
-            </ul>
-            <div class="shots">
-              <figure class="case-figure">
-                <Phone screens={[{ src: guideA, alt: 'A Loopi guide chapter explaining print() with a two-line Python program about a bakery.' }]} />
-                <figcaption>Guides use everyday comparisons: print() is the chalkboard outside a bakery.</figcaption>
-              </figure>
-              <figure class="case-figure">
-                <Phone screens={[{ src: guideB, alt: 'Loopi running a program one line at a time, with variables and screen output panels.' }]} />
-                <figcaption>Watching a program run, one line at a time.</figcaption>
-              </figure>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="case-section lazy-render" aria-labelledby="l-phone">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-phone">Made for a phone on a train</h2></div>
-          <div class="case-section__body">
-            <div class="case-split">
-              <div>
-                <h3>Works offline</h3>
-                <p>Lessons and answer checking run on the phone, so a tunnel doesn’t end a lesson.</p>
-              </div>
-              <div>
-                <h3>No account needed</h3>
-                <p>Start as a guest with progress kept on the device. Signing in later only adds a backup.</p>
-              </div>
-              <div>
-                <h3>Every lesson stays free</h3>
-                <p>You get five lives, and one comes back every hour. Watching an optional ad or paying only gets a life back sooner. No lesson is locked behind a payment.</p>
-              </div>
-              <div>
-                <h3>No ads in lessons</h3>
-                <p>An ad only appears if you choose to watch one for a life, and you can always skip it.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="case-section lazy-render" aria-labelledby="l-courses">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-courses">33 levels, two languages</h2></div>
-          <div class="case-section__body">
-            <p>Each language is a track of courses, and each course builds on the one before and ends at an Assessment Centre. There are over 500 challenges across both languages.</p>
-          </div>
-        </div>
-        {
-          tracks.map((t) => (
-            <div class="track">
-              <h3>{t.lang}</h3>
-              <ul>
-                {t.courses.map((c) => (
-                  <li>
-                    <Image src={c.img} alt="" widths={[400, 700]} sizes="(max-width: 700px) 90vw, 30vw" loading="lazy" />
-                    <p class="track__levels">Levels {c.levels}</p>
-                    <h4>{c.name}</h4>
-                    <p>{c.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-        <p class="track__next">Planned next: JavaScript, SQL, HTML and CSS, C++, and three courses on AI.</p>
-      </div>
-    </section>
-
-    <section class="case-section lazy-render" aria-labelledby="l-role">
-      <div class="wrap">
-        <div class="grid">
-          <div class="case-section__head"><h2 id="l-role">What I did</h2></div>
-          <div class="case-section__body">
-            <div class="case-split">
-              <div>
-                <h3>My part</h3>
-                <ul class="bullets">
-                  <li>Product and interaction design, from onboarding to the practice screen.</li>
-                  <li>The app itself, in React Native with Expo, for iOS and Android.</li>
-                  <li>The curriculum, guides and challenges for both languages.</li>
-                  <li>The rating system, lives and progression rules.</li>
-                  <li>The mascot, the course illustrations and their animation.</li>
-                  <li>The marketing site, privacy policy and account-deletion pages.</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Decisions I’d defend</h3>
-                <ul class="bullets">
-                  <li><strong>Check answers by running them.</strong> Matching text would reject correct answers written differently. Running the code is harder to build, but it’s fairer to learners.</li>
-                  <li><strong>Guest first.</strong> Asking for an account before the first lesson loses people. Progress lives on the device until someone wants a backup.</li>
-                  <li><strong>Lives that never lock content.</strong> They pace a session without putting any lesson behind a payment.</li>
-                  <li><strong>A rating that can fall.</strong> Revealing an answer costs a few points, so the rating reflects what you can actually do.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+    <!-- ============================================================ status -->
+    <section class="lc-ch lc-status" aria-labelledby="h-status">
+      <div class="wrap lc-ch__head">
+        <span class="lc-stop" data-trail-stop></span>
+        <h2 id="h-status">Where it’s at</h2>
+        <div class="lc-ch__intro">
+          <p>
+            Loopi isn’t in the stores yet. It’s coming to the App Store and Google Play in January or February 2027.
+            Six courses are playable, and a picture course on how AI works is in the preview. JavaScript and SQL come
+            next.
+          </p>
+          <p class="lc-aside">
+            Counts on this page come from the app’s code on 30 December 2026. The films were captured from its web
+            preview with a frozen clock, one frame at a time, so everything plays at its real speed.
+          </p>
         </div>
       </div>
     </section>
@@ -313,169 +431,629 @@ const tracks = [
         <strong>EightScope</strong>
       </a>
     </nav>
-  </div>
+  </article>
 </Base>
 
+<script>
+  import '../../showcases/loopi/index';
+  import { mountTrail } from '../../showcases/loopi/trail';
+
+  const article = document.querySelector<HTMLElement>('.lc');
+  const wide = matchMedia('(min-width: 1180px)');
+  let stop: (() => void) | null = null;
+  const sync = () => {
+    stop?.();
+    stop = article && wide.matches ? mountTrail(article) : null;
+  };
+  wide.addEventListener('change', sync);
+  sync();
+</script>
+
 <style>
-  .loopi-case {
-    --rule-c: rgb(255 255 255 / 0.14);
-    --marker: var(--loopi-pink);
-    background: var(--loopi-night);
+  .lc {
+    --trail-x: 34px;
+    --rule-c: rgb(255 255 255 / 0.12);
+    --dim: #b9b2d6;
+    --lo-font-code: 'JetBrains Mono', ui-monospace, monospace;
+    position: relative;
+    background:
+      radial-gradient(1px 1px at 12% 8%, rgb(255 255 255 / 0.5), transparent),
+      radial-gradient(1px 1px at 78% 3%, rgb(255 255 255 / 0.4), transparent),
+      radial-gradient(1.5px 1.5px at 64% 14%, rgb(255 255 255 / 0.35), transparent),
+      radial-gradient(1px 1px at 33% 21%, rgb(255 255 255 / 0.3), transparent),
+      radial-gradient(1px 1px at 90% 26%, rgb(255 255 255 / 0.35), transparent),
+      var(--loopi-night);
+    background-repeat: no-repeat;
     color: #f4f1fa;
+    overflow-x: clip;
   }
 
-  .loopi-case :global(.case-hero__back) {
+  .lc :global(code) {
+    font-family: var(--lo-font-code);
+    font-size: 0.88em;
+  }
+
+  @media (min-width: 1180px) {
+    .lc :global(.wrap) {
+      padding-left: calc(var(--gutter) + 3.25rem);
+    }
+  }
+
+  .lc-fallback {
+    color: var(--dim);
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .lc-hero {
+    padding-top: clamp(6.5rem, 14vh, 9rem);
+    padding-bottom: clamp(3rem, 8vh, 5rem);
+  }
+
+  .lc-back {
+    display: inline-block;
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+    font-weight: 600;
     color: #d6d0ec;
+    text-decoration: none;
   }
 
-  .case-logo img {
-    width: clamp(14rem, 8rem + 26vw, 34rem);
+  .lc-back:hover {
+    text-decoration: underline;
+  }
+
+  .lc-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 320px);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .lc-hero__logo img {
+    width: clamp(10rem, 5rem + 14vw, 19rem);
     height: auto;
   }
 
-  .case-hero__phone {
-    margin-top: 3rem;
-    margin-left: 1rem;
+  .lc-hero__claim {
+    margin-top: clamp(1.25rem, 3vh, 2rem);
+    font: 650 clamp(2.3rem, 1.2rem + 3.1vw, 4.1rem) / 1 var(--font-display);
+    letter-spacing: -0.032em;
+    max-width: 16ch;
+    text-wrap: balance;
   }
 
-  .modes__list {
+  .lc-hero__lede {
+    margin-top: 1.5rem;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
+    max-width: 52ch;
+    color: #ddd7f0;
+  }
+
+  .lc-facts {
+    margin: 2.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+    max-width: 44rem;
+  }
+
+  .lc-facts > div {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--rule-c);
+  }
+
+  .lc-facts dt {
+    font-size: var(--step--1);
+    color: var(--dim);
+  }
+
+  .lc-facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 550;
+  }
+
+  .lc-facts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .lc-facts :global(svg) {
+    width: 1rem;
+  }
+
+  .lc-hero__stage {
+    justify-self: center;
+    width: min(100%, 300px, calc((100svh - 9rem) * 0.4618));
+  }
+
+  .lc-scale {
+    margin-top: clamp(3.5rem, 10vh, 6rem);
+    font: 600 clamp(1.4rem, 1rem + 1.5vw, 2.2rem) / 1.25 var(--font-display);
+    letter-spacing: -0.015em;
+    max-width: 38ch;
+    color: #cfc8e8;
+    text-wrap: pretty;
+  }
+
+  .lc-scale span {
+    color: #fff;
+  }
+
+  /* ---------------------------------------------------------------- chapters */
+  .lc-ch {
+    position: relative;
+    padding-block: clamp(4.5rem, 12vh, 8rem) 0;
+  }
+
+  .lc-ch__head {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .lc-ch__head h2 {
+    font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.6rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    max-width: 15ch;
+  }
+
+  .lc-ch__intro {
+    display: grid;
+    gap: 1rem;
+    max-width: 56ch;
+    color: #ddd7f0;
+  }
+
+  .lc-aside {
+    font-size: var(--step--1);
+    color: var(--dim);
+  }
+
+  /* The trail loops at each stop: a marker beside the chapter heading. */
+  .lc-stop {
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    width: 1px;
+    height: 1px;
+  }
+
+  .lc-hero__logo {
+    position: relative;
+  }
+
+  /* ---------------------------------------------------------------- scroll track */
+  .lc-track {
+    position: relative;
+    height: calc(var(--steps) * 62vh + 100vh);
+  }
+
+  .lc-track__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: 5rem 2rem;
+  }
+
+  .lc-track__stage :global(.lob__phone) {
+    width: min(100%, 300px, calc((100svh - 8rem) * 0.4618));
+  }
+
+  @media (max-width: 760px) {
+    .lc-track__stage {
+      padding-block: 4.5rem 1rem;
+    }
+
+    /* Leave room under the phone for the caption. */
+    .lc-track__stage :global(.lob__phone) {
+      width: min(62vw, calc((100svh - 17rem) * 0.4618));
+    }
+  }
+
+  .lc-why {
+    padding-top: clamp(2rem, 6vh, 3rem);
+  }
+
+  .lc-why h3,
+  .lc-chain h3,
+  .lc-worlds h3 {
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .lc-why__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    max-width: 62rem;
+    color: #ddd7f0;
+  }
+
+  /* ---------------------------------------------------------------- picture it */
+  .lc-chain {
+    margin-top: clamp(4rem, 10vh, 6rem);
+  }
+
+  .lc-chain__note,
+  .lc-worlds__note {
+    max-width: 60ch;
+    color: var(--dim);
+  }
+
+  .lc-chain__list {
+    list-style: none;
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: relative;
+  }
+
+  .lc-chain__list::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2.6rem;
+    border-top: 1.5px dashed rgb(139 108 255 / 0.5);
+  }
+
+  .lc-chain__list li {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding-right: 1rem;
+  }
+
+  .lc-chain__level {
+    font-size: var(--step--1);
+    color: var(--dim);
+  }
+
+  .lc-chain__list strong {
+    justify-self: start;
+    padding: 0.15rem 0.6rem;
+    margin: 0.2rem 0 0.4rem;
+    border-radius: 8px;
+    background: #282549;
+    font: 600 clamp(1.4rem, 1rem + 1.2vw, 2rem) / 1.2 var(--lo-font-code);
+    position: relative;
+  }
+
+  .lc-chain__list li > span:last-child {
+    color: #ddd7f0;
+    font-size: 0.95rem;
+  }
+
+  .lc-worlds {
+    margin-top: clamp(4rem, 10vh, 6rem);
+  }
+
+  .lc-worlds__list {
+    list-style: none;
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .lc-worlds__list img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+
+  .lc-worlds__list h4 {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .lc-worlds__list p {
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+
+  /* ---------------------------------------------------------------- code run */
+  .lc-run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 230px);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .lc-run__app {
+    margin: 0;
+  }
+
+  .lc-run__app figcaption,
+  .lc-path figcaption {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+
+  /* ---------------------------------------------------------------- progression */
+  .lc-loop__list {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.25rem;
-    margin-top: 3rem;
+    counter-reset: loop;
+    position: relative;
   }
 
-  .modes__art {
-    aspect-ratio: 1;
+  .lc-loop__list li {
+    position: relative;
+    padding-top: 2.6rem;
+  }
+
+  .lc-loop__list li::before {
+    counter-increment: loop;
+    content: counter(loop);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
     display: grid;
     place-items: center;
-    border-radius: 18px;
-    background: #fbf8f3;
-    padding: 0.75rem;
+    background: #282549;
+    box-shadow: 0 0 0 1.5px var(--loopi-violet);
+    font: 600 0.85rem var(--font-body);
   }
 
-  .modes__list h3 {
-    margin-top: 1rem;
-    font-size: 1.2rem;
+  .lc-loop__list li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 0.95rem;
+    left: 2.4rem;
+    right: -0.6rem;
+    border-top: 1.5px solid rgb(139 108 255 / 0.45);
   }
 
-  .modes__list p {
-    margin-top: 0.35rem;
-    color: #cfc8e8;
-    font-size: 0.98rem;
+  .lc-loop__list h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
   }
 
-  .try {
-    grid-template-columns: auto minmax(0, 1fr);
+  .lc-loop__list p {
+    font-size: 0.95rem;
+    color: #ddd7f0;
+  }
+
+  .lc-adapt {
+    margin-top: clamp(2.5rem, 6vh, 3.5rem);
+  }
+
+  .lc-path {
+    margin-top: clamp(4rem, 10vh, 6rem);
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
-    gap: 2.5rem;
   }
 
-  .try__note {
+  .lc-path__film,
+  .lc-path__island {
+    margin: 0;
+  }
+
+  .lc-path__words {
     display: grid;
     gap: 1rem;
+    max-width: 56ch;
     color: #ddd7f0;
-    max-width: 34ch;
   }
 
-  .ranks {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    counter-reset: r;
+  .lc-path__words h3,
+  .lc-wardrobe__words h3 {
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+    letter-spacing: -0.02em;
+    color: #fff;
   }
 
-  .ranks li {
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: color-mix(in srgb, var(--loopi-violet) calc(var(--i) * 12%), transparent);
-    font-weight: 600;
-    font-size: 0.95rem;
+  .lc-path__island {
+    max-width: 300px;
+    margin-top: 0.5rem;
   }
 
-  .shots {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem 3rem;
-    margin-top: 1rem;
+  /* ---------------------------------------------------------------- mascot */
+  .lc-wardrobe {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    margin-bottom: clamp(3.5rem, 8vh, 5rem);
   }
 
-  .shots :global(.phone) {
-    --w: min(270px, 70vw);
+  .lc-wardrobe__film {
+    margin: 0;
   }
 
-  .shots figcaption {
-    max-width: 28ch;
+  .lc-wardrobe__words {
+    display: grid;
+    gap: 1rem;
+    max-width: 56ch;
+    color: #ddd7f0;
   }
 
-  .track {
-    margin-top: 3rem;
-  }
-
-  .track h3 {
-    font-size: var(--step-2);
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.2);
-  }
-
-  .track ul {
+  /* ---------------------------------------------------------------- engineering */
+  .lc-decisions {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 5vw, 5rem);
+  }
+
+  .lc-decisions li {
+    padding: 1.75rem 0 2rem;
+    border-top: 1px solid var(--rule-c);
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .lc-decisions h3 {
+    font-size: clamp(1.25rem, 1rem + 0.6vw, 1.55rem);
+    letter-spacing: -0.015em;
+    max-width: 26ch;
+  }
+
+  .lc-decisions p {
+    max-width: 58ch;
+    color: #ddd7f0;
+  }
+
+  .lc-cost {
+    font-size: 0.95rem;
+    color: var(--dim) !important;
+  }
+
+  .lc-role {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 24px;
+    background: #1e1c38;
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
     gap: 1.5rem;
-    margin-top: 1.5rem;
   }
 
-  .track :global(img) {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: 14px;
+  .lc-role h3 {
+    font-size: 1.5rem;
   }
 
-  .track__levels {
-    margin-top: 0.9rem;
-    font-size: var(--step--1);
-    color: #b9b2d6;
+  .lc-role ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+    color: #ddd7f0;
   }
 
-  .track h4 {
-    margin-top: 0.2rem;
-    font-size: 1.25rem;
+  .lc-role li::marker {
+    color: var(--loopi-pink);
   }
 
-  .track li > p:last-child {
-    margin-top: 0.3rem;
-    color: #cfc8e8;
-  }
-
-  .track__next {
-    margin-top: 2.5rem;
-    color: #cfc8e8;
+  .lc-status {
+    padding-bottom: clamp(2rem, 6vh, 4rem);
   }
 
   .case-next {
-    border-top: 1px solid rgb(255 255 255 / 0.14);
+    border-top: 1px solid var(--rule-c);
   }
 
-  @media (max-width: 1000px) {
-    .modes__list {
+  /* ---------------------------------------------------------------- responsive */
+  @media (max-width: 1100px) {
+    .lc-worlds__list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .try {
-      grid-template-columns: 1fr;
+
+    .lc-loop__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2rem;
+    }
+
+    .lc-loop__list li::after {
+      display: none;
     }
   }
 
-  @media (max-width: 700px) {
-    .modes__list {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 900px) {
+    .lc-hero__grid,
+    .lc-ch__head,
+    .lc-why__cols,
+    .lc-run,
+    .lc-path,
+    .lc-wardrobe,
+    .lc-decisions,
+    .lc-role {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .track ul {
-      grid-template-columns: 1fr;
+
+    .lc-hero__stage {
+      width: min(70vw, 280px);
+    }
+
+    .lc-run__app,
+    .lc-path__film,
+    .lc-wardrobe__film {
+      width: min(70vw, 280px);
+      justify-self: center;
+    }
+
+    .lc-chain__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .lc-chain__list::before {
+      display: none;
+    }
+
+    .lc-chain__list li {
+      grid-template-columns: 5rem auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .lc-chain__list strong {
+      margin: 0;
+    }
+
+    .lc-track {
+      height: calc(var(--steps) * 55vh + 100vh);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .lc-facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lc-worlds__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lc-loop__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Without JavaScript there's nothing to scrub, so the track is just its fallback image. */
+  :global(html:not(.js)) .lc-track {
+    height: auto;
+  }
+
+  :global(html:not(.js)) .lc-track__stage {
+    position: static;
+    height: auto;
+  }
+
+  :global(html:not(.js)) .lc :global(loopi-film img),
+  :global(html:not(.js)) .lc :global(loopi-onboarding img),
+  :global(html:not(.js)) .lc :global(loopi-picture img) {
+    width: min(100%, 300px);
+    border-radius: 24px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lc-track {
+      height: auto;
+    }
+
+    .lc-track__stage {
+      position: static;
+      height: auto;
+      padding-block: 0;
     }
   }
 </style>
