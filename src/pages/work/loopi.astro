@@ -451,12 +451,22 @@ Console.WriteLine($"Cans: &#123;cans&#125;, money left: &#123;money&#125;");</co
   const sync = () => {
     stop?.();
     stop = article && wide.matches ? mountTrail(article) : null;
+    // Where the trail runs, Loopi on it shows how far down the page you are, so the scrollbar goes.
+    document.documentElement.classList.toggle('has-trail', !!stop);
   };
   wide.addEventListener('change', sync);
   sync();
 </script>
 
 <style>
+  :global(html.has-trail) {
+    scrollbar-width: none;
+  }
+
+  :global(html.has-trail::-webkit-scrollbar) {
+    display: none;
+  }
+
   .lc {
     --trail-x: 34px;
     --rule-c: rgb(255 255 255 / 0.12);

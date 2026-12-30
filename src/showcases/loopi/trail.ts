@@ -74,8 +74,10 @@ export function mountTrail(root: HTMLElement, opts: Options = {}): () => void {
   let stopLens: number[] = [];
   let rootTop = 0;
   let angle = 0;
-  let spin = 0;
-  let lastY = scrollY;
+  let len = 0;
+  let goal = 0;
+  let wasDone = false;
+  let first = true;
   let raf = 0;
   let animating = false;
 
@@ -134,7 +136,9 @@ export function mountTrail(root: HTMLElement, opts: Options = {}): () => void {
     path.style.strokeDasharray = `${total} ${total}`;
     // The length at which each stop's loop is complete.
     stopLens = segs.filter((_, i) => i % 2 === 1).map((s) => s.l1);
-    update(true);
+    // Jump into place the first time; after that (heights change as media loads) ease, so it never snaps.
+    update(first);
+    first = false;
   }
 
   function lengthAt(y: number): number {
@@ -145,46 +149,64 @@ export function mountTrail(root: HTMLElement, opts: Options = {}): () => void {
     return total;
   }
 
-  function update(force = false) {
-    if (!segs.length) return;
-    const reduce = prefersReducedMotion();
+  /**
+   * One animation loop. The line and Loopi follow the scroll position with an ease rather than jumping
+   * with each wheel step, and he leans back a little while he's sliding fast, then settles. Nothing
+   * oscillates, so he never looks like he's fighting the page.
+   */
+  function target(): number {
     const y = scrollY - rootTop + innerHeight * (opts.at ?? 0.58);
-    const len = reduce ? total : lengthAt(y);
+    return lengthAt(y);
+  }
+
+  function draw() {
     path.style.strokeDashoffset = String(total - len);
     const tip = path.getPointAtLength(Math.max(0.01, len));
-    hold.setAttribute('transform', `translate(${tip.x} ${tip.y})`);
-    stops.forEach((el, i) => el.toggleAttribute('data-trail-reached', len >= stopLens[i] - 1));
-    stops.forEach((el, i) => (el.dataset.trailState = len >= stopLens[i] - 1 ? 'reached' : 'ahead'));
-    layer.classList.toggle('trail--done', len >= total - 1);
-    if (reduce) {
-      loopi.setAttribute('transform', '');
+    hold.setAttribute('transform', `translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)})`);
+    loopi.setAttribute('transform', angle ? `rotate(${((angle * 180) / Math.PI).toFixed(2)})` : '');
+    const done = len >= total - 1;
+    if (done !== wasDone) layer.classList.toggle('trail--done', (wasDone = done));
+    stops.forEach((el, i) => {
+      const state = len >= stopLens[i] - 1 ? 'reached' : 'ahead';
+      if (el.dataset.trailState !== state) el.dataset.trailState = state;
+    });
+  }
+
+  function update(jump = false) {
+    if (!segs.length) return;
+    if (prefersReducedMotion()) {
+      len = total;
+      angle = 0;
+      draw();
       return;
     }
-    // Sway: a damped pendulum pushed by how fast the page moves.
-    const v = scrollY - lastY;
-    lastY = scrollY;
-    spin += clamp(v, -60, 60) * 0.0009;
-    if (!animating || force) kick();
+    goal = target();
+    if (jump) {
+      len = goal;
+      draw();
+      return;
+    }
+    if (!animating) {
+      animating = true;
+      raf = requestAnimationFrame(step);
+    }
   }
 
-  function kick() {
-    if (animating) return;
-    animating = true;
-    const step = () => {
-      spin += -angle * 0.012 - spin * 0.06;
-      angle = clamp(angle + spin, -0.5, 0.5);
-      loopi.setAttribute('transform', `rotate(${(angle * 180) / Math.PI})`);
-      if (Math.abs(angle) < 0.0015 && Math.abs(spin) < 0.0004) {
-        animating = false;
-        angle = 0;
-        loopi.setAttribute('transform', '');
-        return;
-      }
-      raf = requestAnimationFrame(step);
-    };
+  function step() {
+    const before = len;
+    len += (goal - len) * 0.16;
+    if (Math.abs(goal - len) < 0.25) len = goal;
+    const speed = len - before; // px of trail per frame
+    const lean = clamp(-speed * 0.006, -0.22, 0.22);
+    angle += (lean - angle) * 0.12;
+    if (Math.abs(angle) < 0.001) angle = 0;
+    draw();
+    if (len === goal && angle === 0) {
+      animating = false;
+      return;
+    }
     raf = requestAnimationFrame(step);
   }
-
   let queued = false;
   const onScroll = () => {
     if (queued) return;
@@ -194,7 +216,11 @@ export function mountTrail(root: HTMLElement, opts: Options = {}): () => void {
       update();
     });
   };
-  const ro = new ResizeObserver(() => build());
+  let rebuild = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(rebuild);
+    rebuild = requestAnimationFrame(build);
+  });
   ro.observe(root);
   addEventListener('scroll', onScroll, { passive: true });
   // Media and fonts change heights after load.
