@@ -244,7 +244,12 @@ Console.WriteLine($"Cans: &#123;cans&#125;, money left: &#123;money&#125;");</co
         </ol>
       </div>
       <div class="wrap lc-adapt">
-        <loopi-rating></loopi-rating>
+        <loopi-rating>
+          <p class="lc-fallback">
+            With JavaScript on, this is an explorer: answer placement questions right or wrong, then see how one solved
+            challenge moves the rating, the rank and how many decoy lines appear.
+          </p>
+        </loopi-rating>
       </div>
       <div class="wrap lc-path">
         <figure class="lc-path__film">
@@ -306,7 +311,9 @@ Console.WriteLine($"Cans: &#123;cans&#125;, money left: &#123;money&#125;");</co
         </div>
       </div>
       <div class="wrap">
-        <loopi-cast></loopi-cast>
+        <loopi-cast>
+          <img src={still('home')} alt="Loopi on his level block on Home, wearing the binary beanie" width="716" height="436" loading="lazy" />
+        </loopi-cast>
       </div>
     </section>
 
@@ -357,8 +364,8 @@ Console.WriteLine($"Cans: &#123;cans&#125;, money left: &#123;money&#125;");</co
             <h3>One codebase, tested on real phones</h3>
             <p>
               Expo SDK 58 and React Native for iOS and Android, with a two-column layout on tablets and two custom
-              native modules. A GitHub workflow builds an unsigned iOS app for testing without a Mac, and every push
-              publishes a private web preview, which is where every film on this page was captured.
+              native modules. A GitHub workflow builds an unsigned iOS app for testing without a Mac, and every push to
+              the main branch publishes a private web preview, which is where every film on this page was captured.
             </p>
           </li>
           <li>
